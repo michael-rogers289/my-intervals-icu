@@ -108,15 +108,15 @@ struct StreamSummaryView: View {
             label()
             Text(
                 viewData.min.measurement,
-                format: viewData.min.format
+                format: viewData.min.getFormat()
             )
             Text(
                 viewData.average.measurement,
-                format: viewData.average.format
+                format: viewData.average.getFormat()
             )
             Text(
                 viewData.max.measurement,
-                format: viewData.max.format
+                format: viewData.max.getFormat()
             )
         }
         .font(.callout)

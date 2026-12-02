@@ -22,7 +22,7 @@ struct ActivityDetailHeaderView: View {
                     let title = Text(measurementViewData.title)
                     let measurement = Text(
                         measurementViewData.measurement.measurement,
-                        format: measurementViewData.measurement.format
+                        format: measurementViewData.measurement.getFormat()
                     )
                     HStack(alignment: .center, spacing: .spacingSmall) {
                         Text("\(title): \(measurement)")

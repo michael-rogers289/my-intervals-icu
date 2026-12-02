@@ -9,9 +9,12 @@ import Foundation
 
 struct ActivityMeasurement {
     let measurement: Measurement<Dimension>
-    let format: Measurement<Dimension>.FormatStyle = Measurement<Dimension>.FormatStyle(
-        width: .narrow,
-        usage: .asProvided,
-        numberFormatStyle: .number.precision(.fractionLength(1))
-    )
+
+    func getFormat(withFractionLength fractionLength: Int = 1) -> Measurement<Dimension>.FormatStyle {
+        Measurement<Dimension>.FormatStyle(
+            width: .narrow,
+            usage: .asProvided,
+            numberFormatStyle: .number.precision(.fractionLength(fractionLength))
+        )
+    }
 }
