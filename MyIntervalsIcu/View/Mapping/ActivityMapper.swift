@@ -39,7 +39,6 @@ struct ActivityMapper {
         )
     }
 
-    // swiftlint:disable:next function_body_length
     private func measurementViewData(from activity: Activity) -> [ActivityOverviewViewData.MeasurementViewData] {
         [
             measurementViewData(
@@ -54,46 +53,14 @@ struct ActivityMapper {
                 and: UnitEnergy.calories
             ),
             measurementViewData(
-                named: "Avg. Cadence",
-                value: activity.averageCadence,
-                and: UnitFrequency.rotationsPerMinute
-            ),
-            measurementViewData(
-                named: "Max Speed",
-                value: activity.maxSpeed,
-                and: UnitSpeed.metersPerSecond,
-                convertedTo: UnitSpeed.kilometersPerHour
-            ),
-            measurementViewData(
-                named: "Avg. Speed",
-                value: activity.averageSpeed,
-                and: UnitSpeed.metersPerSecond,
-                convertedTo: UnitSpeed.kilometersPerHour
-            ),
-            measurementViewData(
                 named: "Normalized Power",
                 value: activity.normalizedWatts?.toDouble(),
-                and: UnitPower.watts
-            ),
-            measurementViewData(
-                named: "ICU Avg. Power",
-                value: activity.icuAverageWatts?.toDouble(),
                 and: UnitPower.watts
             ),
             measurementViewData(
                 named: "Activity FTP",
                 value: activity.ftp?.toDouble(),
                 and: UnitPower.watts
-            ),
-            measurementViewData(
-                named: "Max Heart Rate",
-                value: activity.maxHeartRate?.toDouble(),
-                and: UnitFrequency.heartBeatsPerMinute
-            ),
-            measurementViewData(
-                named: "Avg. Heart Rate",
-                value: activity.averageHeartRate?.toDouble(),
-                and: UnitFrequency.heartBeatsPerMinute
             )
         ]
             .compactMap { $0 }

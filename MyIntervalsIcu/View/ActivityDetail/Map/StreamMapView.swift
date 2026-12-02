@@ -8,19 +8,14 @@
 import FactoryKit
 import SwiftUI
 
-enum ActivityDetailNavigationElement {
-    case mapDetail
-}
-
 struct StreamMapView: View {
-
-    @Namespace private var activityDetailNamespace
 
     @State private var viewModel = Container.shared.mapViewModel.resolve()
     @State private var selectionViewmModel = Container.shared.selectionViewModel.resolve()
     @Environment(NavigationViewModel.self) private var navigationViewModel
 
     let detailViewModel: ActivityDetailViewModel
+    let mapNameSpace: Namespace.ID
 
     var body: some View {
         VStack {
@@ -38,7 +33,7 @@ struct StreamMapView: View {
                             .accessibilityLabel("Expand Map")
                             .padding(.spacingMedium)
                         }
-                        .matchedTransitionSource(id: "activity_map", in: activityDetailNamespace)
+                        .matchedTransitionSource(id: "activity_map", in: mapNameSpace)
                 } else {
                     ProgressView {
                         Text("Loading map...")
@@ -76,15 +71,6 @@ struct StreamMapView: View {
                     selectionViewmModel.secondSelectionRangeAsPercent == nil &&
                     selectionViewmModel.firstSelectionRangeAsPercent == nil
                 )
-            }
-
-        }
-        .navigationDestination(for: ActivityDetailNavigationElement.self) { element in
-            switch element {
-            case .mapDetail:
-                FullScreenMapView()
-                    .navigationTransition(.zoom(sourceID: "activity_map", in: activityDetailNamespace))
-
             }
         }
     }

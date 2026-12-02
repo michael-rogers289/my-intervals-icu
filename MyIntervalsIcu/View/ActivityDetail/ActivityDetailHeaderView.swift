@@ -10,27 +10,26 @@ import SwiftUI
 struct ActivityDetailHeaderView: View {
 
     let viewData: ActivityOverviewViewData
+    @Environment(NavigationViewModel.self) private var navigationViewModel
 
     var body: some View {
         GroupBox {
-            CascadingGridLayout(
-                cellSpacing: .spacingMedium,
-            ) {
-                let measurementCount = viewData.measurementViewData.count
-                ForEach(0..<measurementCount, id: \.self) { index in
-                    let measurementViewData = viewData.measurementViewData[index]
-                    let title = Text(measurementViewData.title)
-                    let measurement = Text(
-                        measurementViewData.measurement.measurement,
-                        format: measurementViewData.measurement.getFormat()
-                    )
-                    HStack(alignment: .center, spacing: .spacingSmall) {
-                        Text("\(title): \(measurement)")
-                            .font(.callout)
-                            .padding(.vertical, .spacingSmall)
-                        Divider()
-                    }
+            VStack(spacing: .spacingSmall) {
+                ScrollView(.horizontal) {
+                    headerStats
                 }
+                .padding(.spacingSmall)
+                Button {
+                    navigationViewModel.push(ActivityDetailNavigationElement.activitySummary)
+                } label: {
+                    HStack {
+                        Text("Full Stats")
+                        Spacer(minLength: .spacingSmall)
+                        Image(systemName: "chevron.forward")
+                    }
+                    .font(.subheadline)
+                }
+                .tint(.primary)
             }
         } label: {
             VStack(alignment: .leading, spacing: .spacingSmall) {
@@ -45,6 +44,41 @@ struct ActivityDetailHeaderView: View {
         }
         	.padding(.spacingMedium)
     }
+
+    private var headerStats: some View {
+        HStack(spacing: .spacingMedium) {
+            let measurementCount = viewData.measurementViewData.count
+            ForEach(0..<measurementCount, id: \.self) { index in
+                headerStatsCell(
+                    index: index,
+                    measurementCount: measurementCount,
+                    measurementViewData: viewData.measurementViewData[index]
+                )
+            }
+        }
+    }
+
+    private func headerStatsCell(
+        index: Int,
+        measurementCount: Int,
+        measurementViewData: ActivityOverviewViewData.MeasurementViewData
+    ) -> some View {
+        let title = Text(measurementViewData.title)
+        let measurement = Text(
+            measurementViewData.measurement.measurement,
+            format: measurementViewData.measurement.getFormat()
+        )
+
+        return HStack(alignment: .center, spacing: .spacingSmall) {
+            Text("\(title): \(measurement)")
+                .font(.callout)
+                .padding(.vertical, .spacingSmall)
+            if index != measurementCount - 1 {
+                Divider()
+            }
+        }
+    }
+
 }
 
 #Preview {

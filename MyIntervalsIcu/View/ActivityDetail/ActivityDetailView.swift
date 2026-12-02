@@ -8,10 +8,17 @@
 import FactoryKit
 import SwiftUI
 
+enum ActivityDetailNavigationElement {
+    case activitySummary
+    case mapDetail
+}
+
 struct ActivityDetailView: View {
 
     @State private var viewModel = ActivityDetailViewModel()
     @State private var scrollPosition = ScrollPosition(idType: TimeSeriesStreamType.self)
+
+    @Namespace private var mapNameSpace
 
     var body: some View {
         ScrollView {
@@ -20,7 +27,7 @@ struct ActivityDetailView: View {
                     ActivityDetailHeaderView(
                         viewData: overview
                     )
-                    StreamMapView(detailViewModel: viewModel)
+                    StreamMapView(detailViewModel: viewModel, mapNameSpace: mapNameSpace)
                     StreamView(selectedTimeRangeViewData: viewModel.timeRangeViewData)
                 } else {
                     ProgressView {
@@ -31,6 +38,16 @@ struct ActivityDetailView: View {
         }
         .padding(.spacingMedium)
         .onAppear { viewModel.startObservation() }
+        .navigationDestination(for: ActivityDetailNavigationElement.self) { element in
+            switch element {
+            case .activitySummary:
+                Text("Activity Summary")
+            case .mapDetail:
+                FullScreenMapView()
+                    .navigationTransition(.zoom(sourceID: "activity_map", in: mapNameSpace))
+
+            }
+        }
     }
 
 }
