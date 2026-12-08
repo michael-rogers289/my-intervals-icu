@@ -9,6 +9,10 @@ import SwiftUI
 
 struct SettingsView: View {
 
+    private enum Constant {
+        static let settingsUrlString = "https://intervals.icu/settings"
+    }
+
     @State private var settingsViewModel = SettingsViewModel()
 
     var body: some View {
@@ -28,9 +32,9 @@ struct SettingsView: View {
                 } header: {
                     Text("intervals.icu API Credentials")
                 } footer: {
-                    Text("""
-                        Find your Athlete ID and API key in [Settings](https://intervals.icu/settings) > Developer Settings
-                        """)
+                    Text("Your Athlete ID and API key are in" +
+                         " [Settings](\(Constant.settingsUrlString)) > Developer Settings"
+                    )
                     .font(.caption2)
                 }
 
