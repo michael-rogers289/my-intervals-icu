@@ -1,0 +1,41 @@
+//
+//  SettingsView.swift
+//  MyIntervalsIcu
+//
+//  Created by Mike Rogers on 12/7/26.
+//
+
+import SwiftUI
+
+struct SettingsView: View {
+
+    @State private var settingsViewModel = SettingsViewModel()
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    TextField(text: $settingsViewModel.apiKey) {
+                        Text("Intervals.icu API Key")
+                    }
+                    .textContentType(.password)
+
+                    TextField(text: $settingsViewModel.athleteId) {
+                        Text("Intervals.icu Athlete ID")
+                    }
+                    .textContentType(.password)
+
+                } header: {
+                    Text("intervals.icu API Credentials")
+                } footer: {
+                    Text("""
+                        Find your Athlete ID and API key in [Settings](https://intervals.icu/settings) > Developer Settings
+                        """)
+                    .font(.caption2)
+                }
+
+            }
+            .navigationTitle("Settings")
+        }
+    }
+}

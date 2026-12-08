@@ -31,7 +31,7 @@ struct RootView: View {
                 systemImage: RootViewData.settings.iconIdentifier,
                 value: RootViewData.settings
             ) {
-                Text(selection.title)
+                SettingsView()
             }
         }
     }

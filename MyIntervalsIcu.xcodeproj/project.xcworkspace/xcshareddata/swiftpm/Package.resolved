@@ -1,5 +1,5 @@
 {
-  "originHash" : "ac4562f9134bf70bd5cfeb32a014d715d7949bfbcb256eb58c4245784320c4ed",
+  "originHash" : "1639134d0a44eb3781114edbb732c5ce6f2ca5a5090666eedeeaff9b630914c2",
   "pins" : [
     {
       "identity" : "factory",
@@ -44,6 +44,15 @@
       "state" : {
         "revision" : "ef7d692fc6706e8f5628e26bcafaefa445c58a97",
         "version" : "0.65.1"
+      }
+    },
+    {
+      "identity" : "valet",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Square/Valet",
+      "state" : {
+        "revision" : "43f517941ced37752c0cd5e2b53a3c9d021c848b",
+        "version" : "5.1.1"
       }
     }
   ],

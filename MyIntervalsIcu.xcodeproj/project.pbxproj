@@ -10,6 +10,7 @@
 		17FAF8322EC7950A006A11B4 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 17FAF8312EC7950A006A11B4 /* GRDB */; };
 		D87375713001E41C0016B550 /* SqlDsl in Frameworks */ = {isa = PBXBuildFile; productRef = D87375703001E41C0016B550 /* SqlDsl */; };
 		D87375753001EA630016B550 /* CodingKeysMacro in Frameworks */ = {isa = PBXBuildFile; productRef = D87375743001EA630016B550 /* CodingKeysMacro */; };
+		D874C89130C7872100390661 /* Valet in Frameworks */ = {isa = PBXBuildFile; productRef = D874C89030C7872100390661 /* Valet */; };
 		D8B73B693067665700039240 /* SwiftProtobuf in Frameworks */ = {isa = PBXBuildFile; productRef = D8B73B683067665700039240 /* SwiftProtobuf */; };
 		D8B73B8B306FFCF900039240 /* FactoryKit in Frameworks */ = {isa = PBXBuildFile; productRef = D8B73B8A306FFCF900039240 /* FactoryKit */; };
 		D8B73B8D306FFCF900039240 /* FactoryTesting in Frameworks */ = {isa = PBXBuildFile; productRef = D8B73B8C306FFCF900039240 /* FactoryTesting */; };
@@ -77,6 +78,7 @@
 				D87375713001E41C0016B550 /* SqlDsl in Frameworks */,
 				D8B73B8B306FFCF900039240 /* FactoryKit in Frameworks */,
 				D87375753001EA630016B550 /* CodingKeysMacro in Frameworks */,
+				D874C89130C7872100390661 /* Valet in Frameworks */,
 				17FAF8322EC7950A006A11B4 /* GRDB in Frameworks */,
 				D8B73B693067665700039240 /* SwiftProtobuf in Frameworks */,
 			);
@@ -146,6 +148,7 @@
 				D87375743001EA630016B550 /* CodingKeysMacro */,
 				D8B73B683067665700039240 /* SwiftProtobuf */,
 				D8B73B8A306FFCF900039240 /* FactoryKit */,
+				D874C89030C7872100390661 /* Valet */,
 			);
 			productName = MyIntervalsIcu;
 			productReference = 1760FCC62EBFFC6900AAD022 /* MyIntervalsIcu.app */;
@@ -237,6 +240,7 @@
 				D8B73B673067665600039240 /* XCRemoteSwiftPackageReference "swift-protobuf" */,
 				D8B73B89306FFCF900039240 /* XCRemoteSwiftPackageReference "Factory" */,
 				D8BA70B13082583D00B46ABF /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
+				D874C88F30C7872100390661 /* XCRemoteSwiftPackageReference "Valet" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1760FCC72EBFFC6900AAD022 /* Products */;
@@ -686,6 +690,14 @@
 				minimumVersion = 7.0.0;
 			};
 		};
+		D874C88F30C7872100390661 /* XCRemoteSwiftPackageReference "Valet" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Square/Valet";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.1.1;
+			};
+		};
 		D8B73B673067665600039240 /* XCRemoteSwiftPackageReference "swift-protobuf" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/apple/swift-protobuf.git";
@@ -725,6 +737,11 @@
 		D87375743001EA630016B550 /* CodingKeysMacro */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CodingKeysMacro;
+		};
+		D874C89030C7872100390661 /* Valet */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D874C88F30C7872100390661 /* XCRemoteSwiftPackageReference "Valet" */;
+			productName = Valet;
 		};
 		D8B73B683067665700039240 /* SwiftProtobuf */ = {
 			isa = XCSwiftPackageProductDependency;
