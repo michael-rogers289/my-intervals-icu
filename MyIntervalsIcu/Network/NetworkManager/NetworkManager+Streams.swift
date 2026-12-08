@@ -10,7 +10,7 @@ import Foundation
 extension NetworkManager {
 
     func get(streams: [StreamTypeDto], forId activityId: Activity.ActivityId) async throws -> [StreamDto] {
-        let request = NetworkRequestBuilder.makeActivityRequest(
+        let request = try networkRequestBuilder.makeActivityRequest(
             activityId: activityId,
             appendingPath: "streamsjson",
             addingQueryParameters: URLQueryItem(
@@ -22,7 +22,7 @@ extension NetworkManager {
     }
 
     func getStreamCoordinates(for activityId: Activity.ActivityId) async throws -> StreamDto? {
-        let request = NetworkRequestBuilder.makeActivityRequest(
+        let request = try networkRequestBuilder.makeActivityRequest(
             activityId: activityId,
             appendingPath: "streamsjson",
             addingQueryParameters: URLQueryItem(

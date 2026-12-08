@@ -40,6 +40,7 @@ actor NetworkManager {
     // MARK: Public Variables
 
     let calendarRepository: CalendarRepository
+    let networkRequestBuilder = NetworkRequestBuilder()
 
     // MARK: Private Variables
 

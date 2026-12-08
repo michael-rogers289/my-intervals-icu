@@ -34,4 +34,10 @@ extension Container {
         }.singleton
     }
 
+    var networkConstants: Factory<NetworkConstants?> {
+        self {
+            NetworkConstants(keychainRepository: Container.shared.keychainRepository.resolve())
+        }.cached
+    }
+
 }

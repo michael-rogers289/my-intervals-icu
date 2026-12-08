@@ -22,15 +22,28 @@ struct NetworkConstants: Sendable {
     let athleteUrl: URL
     let activityUrl: URL
 
-    init() {
-        guard let athleteId = Bundle.main.getValue(forConfigurationKey: Constant.athleteId) else {
-            fatalError("ERROR: Info.plist MUST contain a valid ATHLETE_ID")
-        }
-        self.athleteId = athleteId
+    init?(keychainRepository: KeychainRepository) {
 
-        guard let apiKey = Bundle.main.getValue(forConfigurationKey: Constant.apiKey) else {
-            fatalError("ERROR: Info.plist MUST contain a valid API_KEY")
+        let athleteId: String?
+        let apiKey: String?
+
+        #if DEBUG
+        athleteId = keychainRepository.athleteId ??
+                Bundle.main.getValue(forConfigurationKey: Constant.athleteId)
+        keychainRepository.athleteId = athleteId
+
+        apiKey = keychainRepository.apiKey ??
+                Bundle.main.getValue(forConfigurationKey: Constant.apiKey)
+        keychainRepository.apiKey = apiKey
+        #else
+        athleteId = keychainRepository.athleteId
+        apiKey = keychainRepository.apiKey
+        #endif
+        guard let athleteId, let apiKey else {
+            return nil
         }
+
+        self.athleteId = athleteId
         self.apiKey = apiKey
 
         authHeaderValue = "Basic \(Data("API_KEY:\(apiKey)".utf8).base64EncodedString())"

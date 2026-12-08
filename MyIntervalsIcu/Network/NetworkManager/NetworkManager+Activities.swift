@@ -16,7 +16,7 @@ extension NetworkManager {
         static let newestActivityQueryKey = "newest"
     }
 
-    func getActivities(for dateRange: DateInterval) async throws(NetworkError) -> [ActivityDto] {
+    func getActivities(for dateRange: DateInterval) async throws -> [ActivityDto] {
         let oldestQueryItem = URLQueryItem(
             name: Constant.oldestActivityQueryKey,
             value: calendarRepository.iso8601Format(dateRange.start)
@@ -25,7 +25,7 @@ extension NetworkManager {
             name: Constant.newestActivityQueryKey,
             value: calendarRepository.iso8601Format(dateRange.end)
         )
-        let request = NetworkRequestBuilder.makeAthleteRequest(
+        let request = try networkRequestBuilder.makeAthleteRequest(
             appendingPath: Constant.activitiesPath,
             addingQueryParameters: [oldestQueryItem, newestQueryItem]
         )

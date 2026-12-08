@@ -5,17 +5,28 @@
 //  Created by Mike Rogers on 9/23/26.
 //
 
+import FactoryKit
 import Foundation
 
 struct NetworkRequestBuilder {
 
-    private static let networkConstants = NetworkConstants()
+    enum RequestLocalError: Error {
+        case checkApiConfiguration
+    }
 
-    static func makeAthleteRequest(
+    private var networkConstants: NetworkConstants? {
+        Container.shared.networkConstants.resolve()
+    }
+
+    func makeAthleteRequest(
         appendingPath pathToAppend: String? = nil,
         addingQueryParameters queryParameters: [URLQueryItem]? = nil,
         shouldAppendAthleteId: Bool = true
-    ) -> URLRequest {
+    ) throws(RequestLocalError) -> URLRequest {
+        guard let networkConstants else {
+            throw .checkApiConfiguration
+        }
+
         let baseUrl = if shouldAppendAthleteId {
             networkConstants.athleteUrl.appending(path: networkConstants.athleteId)
         } else {
@@ -33,16 +44,18 @@ struct NetworkRequestBuilder {
         }
 
         var request = URLRequest(url: url)
-        setHeaders(on: &request)
+        try setHeaders(on: &request)
         return request
     }
 
-    static func makeActivityRequest(
+    func makeActivityRequest(
         activityId: String,
         appendingPath pathToAppend: String? = nil,
         addingQueryParameters queryParameters: URLQueryItem...,
-    ) -> URLRequest {
-        let baseUrl = networkConstants.activityUrl.appendingPathComponent(activityId)
+    ) throws(RequestLocalError) -> URLRequest {
+        guard let baseUrl = networkConstants?.activityUrl.appendingPathComponent(activityId) else {
+            throw .checkApiConfiguration
+        }
 
         var url = if let pathToAppend {
             baseUrl.appendingPathComponent(pathToAppend)
@@ -55,11 +68,14 @@ struct NetworkRequestBuilder {
         }
 
         var request = URLRequest(url: url)
-        setHeaders(on: &request)
+        try setHeaders(on: &request)
         return request
     }
 
-    private static func setHeaders(on request: inout URLRequest) {
+    private func setHeaders(on request: inout URLRequest) throws(RequestLocalError) {
+        guard let networkConstants else {
+            throw .checkApiConfiguration
+        }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(networkConstants.authHeaderValue, forHTTPHeaderField: "Authorization")
     }
