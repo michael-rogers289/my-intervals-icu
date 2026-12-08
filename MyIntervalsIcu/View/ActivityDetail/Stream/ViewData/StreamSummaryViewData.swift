@@ -8,10 +8,19 @@
 import Foundation
 
 struct StreamSummaryViewData {
-    let type: TimeSeriesStreamType
     let min: ActivityMeasurement
     let average: ActivityMeasurement
     let max: ActivityMeasurement
+
+    init(
+        min: ActivityMeasurement,
+        average: ActivityMeasurement,
+        max: ActivityMeasurement
+    ) {
+        self.average = average
+        self.min = min
+        self.max = max
+    }
 
     init?(summary: StreamSummary, timeSeriesType: TimeSeriesStreamType) {
 
@@ -22,8 +31,6 @@ struct StreamSummaryViewData {
         }
         let min = timeSeriesType.measurementType(for: summary.min)
         let max = timeSeriesType.measurementType(for: summary.max)
-        guard let average, let min, let max else { return nil }
-        self.type = timeSeriesType
         self.average = average
         self.min = min
         self.max = max

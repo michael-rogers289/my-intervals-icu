@@ -143,6 +143,8 @@ struct CascadingGridLayout: Layout {
         var originY = bounds.origin.y + cellSpacing
         var originX = bounds.origin.x + cellSpacing
 
+        guard flattenedSubviews.count == subviews.count else { return }
+
         var currentRow = flattenedSubviews.first?.0 ?? 0
 
         subviews.enumerated().forEach { index, subview in

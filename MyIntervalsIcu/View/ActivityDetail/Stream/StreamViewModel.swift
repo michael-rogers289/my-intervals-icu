@@ -44,6 +44,15 @@ final class StreamViewModel {
     private(set) var viewData: [StreamViewData.TimeSeries] = []
     private(set) var summaryViewData: [TimeSeriesStreamType: StreamSummaryViewData] = [:]
     private(set) var filteredSummaryViewData: [TimeSeriesStreamType: StreamSummaryViewData] = [:]
+
+    var fullStreamSummaryViewData: FullStreamSummaryViewData {
+        FullStreamSummaryViewData(
+            streamTypes: viewData.map { $0.streamType },
+            summaryViewData: summaryViewData,
+            filteredSummaryViewData: filteredSummaryViewData
+        )
+    }
+
     var selectableStreamTypes: [StreamLegendViewData] = [] {
         didSet {
             guard let selectedActivityId = selectedActivityId else { return }

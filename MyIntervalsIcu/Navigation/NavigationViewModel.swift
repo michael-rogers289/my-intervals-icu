@@ -16,6 +16,10 @@ final class NavigationViewModel: AnyObject {
 
     var stack: NavigationPath = NavigationPath()
 
+    func push(detailViewElement: ActivityDetailNavigationElement) {
+        self.push(detailViewElement)
+    }
+
     func push<E: Element>(_ element: E) {
         stack.append(element)
     }

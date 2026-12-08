@@ -134,6 +134,11 @@ final class StreamSelectionViewModel: SelectionViewModel {
         let actualBottom = min(firstSelectionRangeAsPercent, secondSelectionRangeAsPercent)
         let actualTop = max(firstSelectionRangeAsPercent, secondSelectionRangeAsPercent)
 
+        guard actualBottom != Constant.defaultRange.lowerBound || actualTop != Constant.defaultRange.upperBound else {
+            selectedRange = nil
+            return
+        }
+
         selectedRange = (actualBottom..<actualTop)
 
         if actualBottom != firstSelectionRangeAsPercent {

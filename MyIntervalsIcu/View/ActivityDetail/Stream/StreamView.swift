@@ -5,12 +5,13 @@
 //  Created by Mike Rogers on 10/4/26.
 //
 
-import SwiftUI
 import Charts
+import FactoryKit
+import SwiftUI
 
 struct StreamView: View {
 
-    @State private var viewModel = StreamViewModel()
+    @State private var viewModel = Container.shared.streamViewModel.resolve()
     @State private var overlayRect: CGRect?
     let selectedTimeRangeViewData: TimeRangeViewData?
 
@@ -30,7 +31,7 @@ struct StreamView: View {
                         if let summary = viewModel.summaryViewData[timeSeries.streamType] {
                             StreamSummaryView(
                                 firstViewData: summary,
-                                secondViewData: viewModel.filteredSummaryViewData[summary.type],
+                                secondViewData: viewModel.filteredSummaryViewData[timeSeries.streamType],
                                 selectedTimeRangeViewData: selectedTimeRangeViewData
                             )
                                 .padding(.top, .spacingLarge)

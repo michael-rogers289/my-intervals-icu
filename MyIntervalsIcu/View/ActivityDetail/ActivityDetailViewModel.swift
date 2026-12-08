@@ -66,7 +66,10 @@ final class ActivityDetailViewModel {
             .combineLatest($currentActivity)
             .sink { [weak self] selectedRange, activity in
                 guard let activity,
-                      let selectedRange else { return }
+                      let selectedRange else {
+                    self?.timeRangeViewData = nil
+                    return
+                }
 
                 self?.timeRangeViewData = TimeRangeViewData(
                     activityStartTime: activity.startDate,

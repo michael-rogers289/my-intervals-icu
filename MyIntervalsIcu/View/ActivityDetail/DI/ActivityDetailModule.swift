@@ -27,4 +27,18 @@ extension Container {
         }.shared
     }
 
+    @MainActor
+    var streamViewModel: Factory<StreamViewModel> {
+        self {
+            StreamViewModel()
+        }.shared
+    }
+
+    @MainActor
+    var detailViewModel: Factory<ActivityDetailViewModel> {
+        self {
+            ActivityDetailViewModel()
+        }.shared
+    }
+
 }

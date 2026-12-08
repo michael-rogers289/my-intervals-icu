@@ -20,11 +20,13 @@ struct DoubleSliderView<LowerLabel: View, UpperLabel: View>: View {
     @Binding var upperSelectionRangeAsPercent: Double?
     let lowerLabel: () -> LowerLabel
     let upperLabel: () -> UpperLabel
+    let onDoubleTap: (() -> Void)?
 
     @State private var isLowerLabelShown = false
     @State private var isUpperLabelShown = false
 
     init(
+        onDoubleTap: (() -> Void)? = nil,
         lowerSelectionRangeAsPercent: Binding<Double?>,
         upperSelectionRangeAsPercent: Binding<Double?>,
         @ViewBuilder lowerLabel: @escaping () -> LowerLabel = { EmptyView() },
@@ -32,6 +34,7 @@ struct DoubleSliderView<LowerLabel: View, UpperLabel: View>: View {
     ) {
         self._lowerSelectionRangeAsPercent = lowerSelectionRangeAsPercent
         self._upperSelectionRangeAsPercent = upperSelectionRangeAsPercent
+        self.onDoubleTap = onDoubleTap
         self.lowerLabel = lowerLabel
         self.upperLabel = upperLabel
     }
@@ -100,7 +103,7 @@ struct DoubleSliderView<LowerLabel: View, UpperLabel: View>: View {
                     upperSelectionRangeAsPercent = max(
                         min(location + trailingLocation, proxyWidth),
                         leadingLocation + Constant.fullIndicatorSize
-                        )
+                    )
                     / proxyWidth
                 }
                 .position(x: trailingLocation, y: proxyHeight / 2.0)
@@ -112,6 +115,9 @@ struct DoubleSliderView<LowerLabel: View, UpperLabel: View>: View {
             }
         }
         .padding(.horizontal, Constant.indicatorSize)
+        .onTapGesture(count: 2) {
+            onDoubleTap?()
+        }
     }
 
     func indicator(

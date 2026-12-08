@@ -36,3 +36,7 @@ class UnitTorque: Dimension, @unchecked Sendable {
         newtonMeter as! Self
     }
 }
+
+class UnitPercentage: Dimension, @unchecked Sendable {
+    static let percentage = UnitPercentage(symbol: "%", converter: UnitConverterLinear(coefficient: 1.0))
+}

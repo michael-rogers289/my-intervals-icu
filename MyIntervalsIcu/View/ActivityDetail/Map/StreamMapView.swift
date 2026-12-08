@@ -12,66 +12,34 @@ struct StreamMapView: View {
 
     @State private var viewModel = Container.shared.mapViewModel.resolve()
     @State private var selectionViewmModel = Container.shared.selectionViewModel.resolve()
+    @State private var detailViewModel = Container.shared.detailViewModel.resolve()
+
     @Environment(NavigationViewModel.self) private var navigationViewModel
 
-    let detailViewModel: ActivityDetailViewModel
     let mapNameSpace: Namespace.ID
 
     var body: some View {
-        VStack {
-            Group {
-                if let mapViewData = viewModel.viewData {
-                    ActivityMapView(viewData: mapViewData)
-                        .overlay(alignment: .bottomTrailing) {
-                            Button {
-                                navigationViewModel.push(ActivityDetailNavigationElement.mapDetail)
-                            } label: {
-                                Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            }
-                            .tint(.white)
-                            .buttonStyle(GlassButtonStyle())
-                            .accessibilityLabel("Expand Map")
-                            .padding(.spacingMedium)
+        Group {
+            if let mapViewData = viewModel.viewData {
+                ActivityMapView(viewData: mapViewData)
+                    .overlay(alignment: .bottomTrailing) {
+                        Button {
+                            navigationViewModel.push(detailViewElement: .mapDetail)
+                        } label: {
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
                         }
-                        .matchedTransitionSource(id: "activity_map", in: mapNameSpace)
-                } else {
-                    ProgressView {
-                        Text("Loading map...")
+                        .tint(.white)
+                        .buttonStyle(GlassButtonStyle())
+                        .accessibilityLabel("Expand Map")
+                        .padding(.spacingMedium)
                     }
+                    .matchedTransitionSource(id: "activity_map", in: mapNameSpace)
+            } else {
+                ProgressView {
+                    Text("Loading map...")
                 }
-            }
-            .aspectRatio(1.0 / 0.4, contentMode: .fill)
-            .clipShape(RoundedRectangle(cornerSize: CGSize(width: 3.0, height: 3.0)))
-            HStack(alignment: .center, spacing: .spacingMedium) {
-                DoubleSliderView(
-                    lowerSelectionRangeAsPercent: $selectionViewmModel.firstSelectionRangeAsPercent,
-                    upperSelectionRangeAsPercent: $selectionViewmModel.secondSelectionRangeAsPercent,
-                ) {
-                    if let start = detailViewModel.timeRangeViewData?.start {
-                        Text(start, format: .timeDuration)
-                    }
-                } upperLabel: {
-                    if let end = detailViewModel.timeRangeViewData?.end {
-                        Text(end, format: .timeDuration)
-                    }
-                }
-
-                Button {
-                    selectionViewmModel.resetSelectionRange()
-                } label: {
-                    Image(systemName: "x.circle.fill")
-                        .resizable()
-                        .padding(.spacingSmall)
-                        .frame(minWidth: 44.0, idealWidth: 44.0, minHeight: 44.0)
-                        .fixedSize()
-                }
-                .tint(Color.primary)
-                .accessibilityLabel("Clear Selected Workout Time Range")
-                .disabled(
-                    selectionViewmModel.secondSelectionRangeAsPercent == nil &&
-                    selectionViewmModel.firstSelectionRangeAsPercent == nil
-                )
             }
         }
+        .clipShape(RoundedRectangle(cornerSize: CGSize(width: 3.0, height: 3.0)))
     }
 }

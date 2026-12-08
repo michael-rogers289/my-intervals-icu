@@ -28,14 +28,7 @@ struct StreamSummaryView: View {
 
     var body: some View {
         return Grid(verticalSpacing: .spacingSmall) {
-            GridRow(alignment: .center) {
-                Color.clear
-                Text("Min")
-                Text("Average")
-                Text("Max")
-            }
-            .font(.headline)
-            .frame(maxWidth: .infinity)
+            StreamSummaryGridTitleRow()
 
             if let secondViewData, let selectedTimeRangeViewData {
                 Divider()
@@ -53,7 +46,7 @@ struct StreamSummaryView: View {
             }
         }
         .tint(.primary)
-        .textScale(Text.Scale.secondary)
+        .textScale(.secondary)
         .padding(.spacingXSmall)
         .background {
             Color.gray.opacity(0.2)
@@ -65,7 +58,7 @@ struct StreamSummaryView: View {
         viewData: StreamSummaryViewData,
         selectedTimeRangeViewData: TimeRangeViewData,
     ) -> some View {
-        summary(for: viewData) {
+        StreamSummaryGridRow(dataColumnAlignment: .center, viewData: viewData) {
             Button {
                 showFullRow.toggle()
             } label: {
@@ -89,7 +82,7 @@ struct StreamSummaryView: View {
     }
 
     private var fullSummaryRow: some View {
-        summary(for: firstViewData) {
+        StreamSummaryGridRow(dataColumnAlignment: .center, viewData: firstViewData) {
             ViewThatFits(in: .horizontal) {
                 Label(
                     "Summary",
@@ -98,29 +91,6 @@ struct StreamSummaryView: View {
                 Text("Summary")
             }
         }
-    }
-
-    private func summary(
-        for viewData: StreamSummaryViewData,
-        @ViewBuilder label: () -> some View
-    ) -> some View {
-        GridRow(alignment: .center) {
-            label()
-            Text(
-                viewData.min.measurement,
-                format: viewData.min.getFormat()
-            )
-            Text(
-                viewData.average.measurement,
-                format: viewData.average.getFormat()
-            )
-            Text(
-                viewData.max.measurement,
-                format: viewData.max.getFormat()
-            )
-        }
-        .font(.callout)
-        .padding(.vertical, .spacingSmall)
     }
 
 }

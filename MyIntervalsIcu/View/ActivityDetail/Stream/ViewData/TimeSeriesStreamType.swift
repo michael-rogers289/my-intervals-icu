@@ -115,8 +115,8 @@ enum TimeSeriesStreamType: Int, CaseIterable {
         self == .altitude || self == .cadence || self == .coreTemperature
     }
 
-    func measurementType(for value: Double) -> ActivityMeasurement? {
-        let measurement: Measurement<Dimension>? = switch self {
+    func measurementType(for value: Double) -> ActivityMeasurement {
+        let measurement: Measurement<Dimension> = switch self {
         case .watts: Measurement(value: value, unit: UnitPower.watts)
         case .cadence: Measurement(value: value, unit: UnitFrequency.rotationsPerMinute)
         case .heartrate: Measurement(value: value, unit: UnitFrequency.heartBeatsPerMinute)
@@ -126,10 +126,11 @@ enum TimeSeriesStreamType: Int, CaseIterable {
                 .converted(to: UnitSpeed.kilometersPerHour)
         case .torque: Measurement(value: value, unit: UnitTorque.newtonMeter)
         case .temp, .coreTemperature, .skinTemperature: Measurement(value: value, unit: UnitTemperature.celsius)
-        default: nil
+        case .leftRightBalance, .leftPedalSmoothness,
+                .rightPedalSmoothness, .leftTorqueEffectiveness,
+                .rightTorqueEffectiveness:
+            Measurement(value: value, unit: UnitPercentage.percentage)
         }
-
-        guard let measurement else { return nil }
 
         return ActivityMeasurement(measurement: measurement)
     }

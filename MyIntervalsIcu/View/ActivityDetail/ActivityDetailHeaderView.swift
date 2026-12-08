@@ -10,6 +10,8 @@ import SwiftUI
 struct ActivityDetailHeaderView: View {
 
     let viewData: ActivityOverviewViewData
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(NavigationViewModel.self) private var navigationViewModel
 
     var body: some View {
@@ -18,7 +20,9 @@ struct ActivityDetailHeaderView: View {
                 ScrollView(.horizontal) {
                     headerStats
                 }
+                .scrollIndicators(.hidden)
                 .padding(.spacingSmall)
+
                 Button {
                     navigationViewModel.push(ActivityDetailNavigationElement.activitySummary)
                 } label: {
