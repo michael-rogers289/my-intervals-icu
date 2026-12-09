@@ -66,7 +66,7 @@ struct ToggleSecureTextField<Label: View>: View {
                     TextField(text: $text, label: label)
                         .focused($focus, equals: .unsecure)
                 }
-            } 
+            }
 
             Button {
                 isSecure.toggle()

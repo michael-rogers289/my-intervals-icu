@@ -33,6 +33,8 @@ struct RootView: View {
             ) {
                 SettingsView()
             }
+        }.overlay(alignment: Alignment(horizontal: .center, vertical: .bottom)) {
+            PagingErrorView()
         }
     }
 }

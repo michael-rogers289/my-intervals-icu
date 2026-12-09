@@ -10,8 +10,15 @@ import Foundation
 
 struct NetworkRequestBuilder {
 
-    enum RequestLocalError: Error {
+    enum RequestLocalError: LocalizedError {
         case checkApiConfiguration
+
+        var localizedDescription: String {
+            switch self {
+            case .checkApiConfiguration:
+                return "Please check your API configuration in Settings"
+            }
+        }
     }
 
     private var networkConstants: NetworkConstants? {
