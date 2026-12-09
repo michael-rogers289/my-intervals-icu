@@ -19,15 +19,15 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section {
-                    TextField(text: $settingsViewModel.apiKey) {
+                    ToggleSecureTextField(text: $settingsViewModel.apiKey) {
                         Text("Intervals.icu API Key")
                     }
-                    .textContentType(.password)
+                    .privacySensitive()
 
-                    TextField(text: $settingsViewModel.athleteId) {
+                    ToggleSecureTextField(text: $settingsViewModel.athleteId) {
                         Text("Intervals.icu Athlete ID")
                     }
-                    .textContentType(.password)
+                    .privacySensitive()
 
                 } header: {
                     Text("intervals.icu API Credentials")
@@ -42,4 +42,52 @@ struct SettingsView: View {
             .navigationTitle("Settings")
         }
     }
+}
+
+struct ToggleSecureTextField<Label: View>: View {
+
+    private enum FocusField {
+        case secure, unsecure
+    }
+
+    @Binding var text: String
+    let label: () -> Label
+
+    @FocusState private var focus: FocusField?
+    @State private var isSecure = true
+
+    var body: some View {
+        HStack {
+            Group {
+                if isSecure {
+                    SecureField(text: $text, label: label)
+                        .focused($focus, equals: .secure)
+                } else {
+                    TextField(text: $text, label: label)
+                        .focused($focus, equals: .unsecure)
+                }
+            } 
+
+            Button {
+                isSecure.toggle()
+            } label: {
+                if isSecure {
+                    Image(systemName: "eye.fill")
+                } else {
+                    Image(systemName: "eye.slash.fill")
+                }
+            }
+            .tint(.primary)
+
+        }
+        .onChange(of: isSecure) {
+            guard focus != nil else { return }
+            focus = if isSecure {
+                .secure
+            } else {
+                .unsecure
+            }
+        }
+    }
+
 }
