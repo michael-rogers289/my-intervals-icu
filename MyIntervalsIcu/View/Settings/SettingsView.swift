@@ -38,19 +38,20 @@ struct SettingsView: View {
                     .font(.caption2)
                 }
 
-                if settingsViewModel.hasUpdated {
-                    Button(role: .confirm) {
-                        settingsViewModel.testAndSaveApiCredentials()
-                    } label: {
-                        if settingsViewModel.isLoading {
-                            ProgressView {
-                                Text("Testing...")
-                            }
-                        } else {
-                            Text("Test and Update Credentials")
+
+                Button(role: .confirm) {
+                    settingsViewModel.testAndSaveApiCredentials()
+                } label: {
+                    if settingsViewModel.isLoading {
+                        ProgressView {
+                            Text("Testing...")
                         }
+                    } else {
+                        Text("Test and Update Credentials")
                     }
                 }
+                .tint(.primary)
+                .disabled(settingsViewModel.isLoading)
 
                 if settingsViewModel.isLoggedIn {
                     Button(role: .destructive) {

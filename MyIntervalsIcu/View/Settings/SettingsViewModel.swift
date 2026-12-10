@@ -14,6 +14,7 @@ final class SettingsViewModel {
 
     private let keychainRepository = Container.shared.keychainRepository.resolve()
     private let athleteRepository = Container.shared.athleteRepository.resolve()
+    private let errorViewModel = Container.shared.errorViewModel.resolve()
 
     private(set) var isLoading: Bool = false
 
@@ -48,20 +49,29 @@ final class SettingsViewModel {
     func testAndSaveApiCredentials() {
         guard !isLoading else { return }
         isLoading = true
+        keychainRepository.athleteId = athleteId
+        keychainRepository.apiKey = apiKey
+
+        func clearApiCredentials() {
+            keychainRepository.athleteId = nil
+            keychainRepository.apiKey = nil
+        }
+
         Task {
             let apiStatus = await athleteRepository.checkApiAvailability()
             switch apiStatus {
             case .apiUnavailable:
-                return
+                clearApiCredentials()
             case .available:
-                return
+                break
             case .notFound:
-                return
+                clearApiCredentials()
+                errorViewModel.presentError(NetworkError(type: .checkApiConfiguration))
             case .notAuthorized:
-                return
+                clearApiCredentials()
+                errorViewModel.presentError(NetworkError(type: .checkApiConfiguration))
             }
             isLoading = false
         }
-
     }
 }

@@ -5,6 +5,7 @@
 //  Created by Mike Rogers on 12/9/26.
 //
 
+import FactoryKit
 import Foundation
 
 final class AthleteRepository {
@@ -25,6 +26,7 @@ final class AthleteRepository {
     }
 
     func checkApiAvailability() async -> ApiAvailability {
+        Container.shared.networkConstants.reset()
         do {
             _ = try await networkManager.getAthlete()
             return .available
