@@ -41,12 +41,18 @@ struct SettingsView: View {
                 Button(role: .confirm) {
                     settingsViewModel.testAndSaveApiCredentials()
                 } label: {
-                    if settingsViewModel.isLoading {
-                        ProgressView {
-                            Text("Testing...")
-                        }
-                    } else {
+                    HStack {
                         Text("Test and Update Credentials")
+                        Spacer()
+                        if settingsViewModel.isLoading {
+                            ProgressView()
+                        } else if settingsViewModel.lastTestWasSuccessful == true {
+                            Image(systemName: "checkmark.circle.fill")
+                                .tint(.green)
+                        } else if settingsViewModel.lastTestWasSuccessful == false {
+                            Image(systemName: "xmark.circle.fill")
+                                .tint(.red)
+                        }
                     }
                 }
                 .tint(.primary)

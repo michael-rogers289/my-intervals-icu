@@ -17,6 +17,7 @@ final class SettingsViewModel {
     private let errorViewModel = Container.shared.errorViewModel.resolve()
 
     private(set) var isLoading: Bool = false
+    private(set) var lastTestWasSuccessful: Bool?
 
     var athleteId: String = ""
     var apiKey: String = ""
@@ -38,6 +39,7 @@ final class SettingsViewModel {
     func onDisappear() {
         athleteId = ""
         apiKey = ""
+        lastTestWasSuccessful = nil
     }
 
     func logout() {
@@ -52,24 +54,31 @@ final class SettingsViewModel {
         keychainRepository.athleteId = athleteId
         keychainRepository.apiKey = apiKey
 
-        func clearApiCredentials() {
-            keychainRepository.athleteId = nil
-            keychainRepository.apiKey = nil
-        }
-
         Task {
             let apiStatus = await athleteRepository.checkApiAvailability()
+            lastTestWasSuccessful = apiStatus == .available
+            if lastTestWasSuccessful == false {
+                keychainRepository.athleteId = nil
+                keychainRepository.apiKey = nil
+            }
+
             switch apiStatus {
-            case .apiUnavailable:
-                clearApiCredentials()
             case .available:
-                break
+                errorViewModel.clearAllErrors()
+            case .apiUnavailable:
+                errorViewModel.presentError(
+                    "There was an issue contacting intervals.icu. " +
+                    "Please check your internet connection and try again later."
+                )
             case .notFound:
-                clearApiCredentials()
-                errorViewModel.presentError(NetworkError(type: .checkApiConfiguration))
+                errorViewModel.presentError(
+                    "Please review your credentials and ensure both the athlete and API key are entered."
+                )
             case .notAuthorized:
-                clearApiCredentials()
-                errorViewModel.presentError(NetworkError(type: .checkApiConfiguration))
+                errorViewModel.presentError(
+                    "Your API key was not authorized. Please review your credentials and ensure both " +
+                    "the athlete and API key are entered correctly."
+                )
             }
             isLoading = false
         }
