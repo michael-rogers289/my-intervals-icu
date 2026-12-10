@@ -9,34 +9,6 @@ import Foundation
 
 actor NetworkManager {
 
-    // MARK: Enums
-
-    enum NetworkError: Error {
-        case unableToFetchData(forPath: String)
-        case unableToDecodeResponse(decodeError: DecodingError)
-        case cancelled(error: CancellationError)
-    }
-
-    enum HTTPStatus: Int {
-        // swiftlint:disable:next identifier_name
-        case ok = 200
-        case created = 201
-        case noContent = 204
-        case badRequest = 400
-        case unauthorized = 401
-        case notFound = 404
-        case internalServerError = 500
-
-        var isSuccess: Bool {
-            switch self {
-            case .ok, .created, .noContent:
-                return true
-            default:
-                return false
-            }
-        }
-    }
-
     // MARK: Public Variables
 
     let calendarRepository: CalendarRepository
@@ -63,15 +35,26 @@ actor NetworkManager {
 
     func fetchAndDecode<T: Decodable & Sendable>(
         with request: URLRequest
-    ) async throws(NetworkManager.NetworkError) -> T {
+    ) async throws(NetworkError) -> T {
         do {
             let (data, response) = try await networkSession.data(for: request)
             guard
                 let response = response as? HTTPURLResponse,
-                NetworkManager.HTTPStatus(rawValue: response.statusCode)?.isSuccess == true
-                    else {
+                let httpStatus = HTTPStatus(rawValue: response.statusCode) else {
                 throw networkLogger.logError(
-                    NetworkManager.NetworkError.unableToFetchData(forPath: response.url?.path ?? response.description),
+                    NetworkError(type: .unableToFetchData(forPath: response.url?.path ?? response.description)),
+                    data: data,
+                    for: request,
+                    and: response
+                )
+            }
+
+            guard httpStatus.isSuccess else {
+                throw networkLogger.logError(
+                    NetworkError(
+                        type: .unableToFetchData(forPath: response.url?.path ?? response.description),
+                        httpStatus: httpStatus
+                    ),
                     data: data,
                     for: request,
                     and: response
@@ -83,21 +66,21 @@ actor NetworkManager {
             return try await decode(type: T.self, from: data)
         } catch let decodingError as DecodingError {
             throw networkLogger.logError(
-                NetworkManager.NetworkError.unableToDecodeResponse(decodeError: decodingError),
+                NetworkError(type: .unableToDecodeResponse(decodeError: decodingError)),
                 data: nil,
                 for: request,
                 and: nil
             )
         } catch let cancelationError as CancellationError {
             throw networkLogger.logError(
-                NetworkManager.NetworkError.cancelled(error: cancelationError),
+                NetworkError(type: .cancelled(error: cancelationError)),
                 data: nil,
                 for: request,
                 and: nil
             )
         } catch {
             throw networkLogger.logError(
-                NetworkManager.NetworkError.unableToFetchData(forPath: request.url?.path ?? request.description),
+                NetworkError(type: .unableToFetchData(forPath: request.url?.path ?? request.description)),
                 data: nil,
                 for: request,
                 and: nil

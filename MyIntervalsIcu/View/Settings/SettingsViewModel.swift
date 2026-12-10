@@ -13,75 +13,55 @@ import SwiftUI
 final class SettingsViewModel {
 
     private let keychainRepository = Container.shared.keychainRepository.resolve()
+    private let athleteRepository = Container.shared.athleteRepository.resolve()
 
-    @ObservationIgnored
-    @Changed
-    private var _athleteId: String?
+    private(set) var isLoading: Bool = false
 
-    @ObservationIgnored
-    @Changed
-    private var _apiKey: String?
-
-    var athleteId: String {
-        get {
-            _athleteId ?? ""
-        }
-        set {
-            _athleteId = newValue
-        }
-    }
-
-    var apiKey: String {
-        get {
-            _apiKey ?? ""
-        }
-        set {
-            _apiKey = newValue
-        }
-    }
-
-    init() {
-        $_athleteId.updateInitialValue(with: keychainRepository.athleteId)
-        $_apiKey.updateInitialValue(with: keychainRepository.apiKey)
-    }
+    var athleteId: String = ""
+    var apiKey: String = ""
 
     var hasUpdated: Bool {
-        $_athleteId.hasUpdated || $_apiKey.hasUpdated
+        (!athleteId.isEmpty && athleteId != keychainRepository.athleteId) ||
+        (!apiKey.isEmpty && apiKey != keychainRepository.apiKey)
     }
 
-}
-
-@propertyWrapper
-class Changed<Value: Equatable> {
-
-    private var initialValue: Value
-    private var updatedValue: Value
-
-    init(wrappedValue: Value) {
-        initialValue = wrappedValue
-        updatedValue = wrappedValue
+    var isLoggedIn: Bool {
+        !keychainRepository.athleteId.isNilOrEmpty && !keychainRepository.apiKey.isNilOrEmpty
     }
 
-    var wrappedValue: Value {
-        get {
-            return updatedValue
+    func onAppear() {
+        athleteId = keychainRepository.athleteId ?? ""
+        apiKey = keychainRepository.apiKey ?? ""
+    }
+
+    func onDisappear() {
+        athleteId = ""
+        apiKey = ""
+    }
+
+    func logout() {
+        keychainRepository.athleteId = nil
+        keychainRepository.apiKey = nil
+        onDisappear()
+    }
+
+    func testAndSaveApiCredentials() {
+        guard !isLoading else { return }
+        isLoading = true
+        Task {
+            let apiStatus = await athleteRepository.checkApiAvailability()
+            switch apiStatus {
+            case .apiUnavailable:
+                return
+            case .available:
+                return
+            case .notFound:
+                return
+            case .notAuthorized:
+                return
+            }
+            isLoading = false
         }
-        set {
-            updatedValue = newValue
-        }
-    }
 
-    var projectedValue: Changed<Value> {
-        self
     }
-
-    var hasUpdated: Bool {
-        initialValue != updatedValue
-    }
-
-    func updateInitialValue(with updatedInitialValue: Value) {
-        self.initialValue = updatedInitialValue
-        self.updatedValue = updatedInitialValue
-    }
-
 }

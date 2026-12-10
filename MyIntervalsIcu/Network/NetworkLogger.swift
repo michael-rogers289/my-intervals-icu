@@ -17,11 +17,11 @@ protocol NetworkLogging: Sendable {
     )
 
     func logError(
-        _ error: NetworkManager.NetworkError,
+        _ error: NetworkError,
         data: Data?,
         for request: URLRequest,
         and response: URLResponse?
-    ) -> NetworkManager.NetworkError
+    ) -> NetworkError
 
 }
 
@@ -61,19 +61,20 @@ struct NetworkLogger: NetworkLogging {
     }
 
     func logError(
-        _ error: NetworkManager.NetworkError,
+        _ error: NetworkError,
         data: Data?,
         for request: URLRequest,
         and response: URLResponse? = nil
-    ) -> NetworkManager.NetworkError {
+    ) -> NetworkError {
         guard Self.isDebuggable else {
             return error
         }
 
-        let additionalData = switch error {
+        let additionalData = switch error.type {
         case .cancelled: "Cancelled"
         case .unableToDecodeResponse(let decodeError): "Decode Error: \(decodeError)"
         case .unableToFetchData(let path): "Unable to fetch data for: \(path)"
+        case .checkApiConfiguration: "Invalid API Configuration"
         }
 
         let responseStatusCode = if let response = response as? HTTPURLResponse {

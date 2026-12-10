@@ -44,7 +44,7 @@ struct ErrorView: View {
     ErrorView(
         errorItem: GlobalErrorViewModel.ErrorQueueItem(
             title: "Error Doing Something",
-            error: NetworkRequestBuilder.RequestLocalError.checkApiConfiguration
+            error: NetworkError.ErrorType.checkApiConfiguration
         ),
         onDismiss: { }
     )

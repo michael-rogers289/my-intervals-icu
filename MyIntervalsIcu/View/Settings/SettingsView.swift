@@ -38,8 +38,31 @@ struct SettingsView: View {
                     .font(.caption2)
                 }
 
+                if settingsViewModel.hasUpdated {
+                    Button(role: .confirm) {
+                        settingsViewModel.testAndSaveApiCredentials()
+                    } label: {
+                        if settingsViewModel.isLoading {
+                            ProgressView {
+                                Text("Testing...")
+                            }
+                        } else {
+                            Text("Test and Update Credentials")
+                        }
+                    }
+                }
+
+                if settingsViewModel.isLoggedIn {
+                    Button(role: .destructive) {
+                        settingsViewModel.logout()
+                    } label: {
+                        Text("Logout")
+                    }
+                }
             }
             .navigationTitle("Settings")
+            .onAppear { settingsViewModel.onAppear() }
+            .onDisappear { settingsViewModel.onDisappear() }
         }
     }
 }

@@ -10,17 +10,6 @@ import Foundation
 
 struct NetworkRequestBuilder {
 
-    enum RequestLocalError: LocalizedError {
-        case checkApiConfiguration
-
-        var localizedDescription: String {
-            switch self {
-            case .checkApiConfiguration:
-                return "Please check your API configuration in Settings"
-            }
-        }
-    }
-
     private var networkConstants: NetworkConstants? {
         Container.shared.networkConstants.resolve()
     }
@@ -29,9 +18,9 @@ struct NetworkRequestBuilder {
         appendingPath pathToAppend: String? = nil,
         addingQueryParameters queryParameters: [URLQueryItem]? = nil,
         shouldAppendAthleteId: Bool = true
-    ) throws(RequestLocalError) -> URLRequest {
+    ) throws(NetworkError) -> URLRequest {
         guard let networkConstants else {
-            throw .checkApiConfiguration
+            throw NetworkError(type: .checkApiConfiguration)
         }
 
         let baseUrl = if shouldAppendAthleteId {
@@ -59,9 +48,9 @@ struct NetworkRequestBuilder {
         activityId: String,
         appendingPath pathToAppend: String? = nil,
         addingQueryParameters queryParameters: URLQueryItem...,
-    ) throws(RequestLocalError) -> URLRequest {
+    ) throws(NetworkError) -> URLRequest {
         guard let baseUrl = networkConstants?.activityUrl.appendingPathComponent(activityId) else {
-            throw .checkApiConfiguration
+            throw NetworkError(type: .checkApiConfiguration)
         }
 
         var url = if let pathToAppend {
@@ -79,9 +68,9 @@ struct NetworkRequestBuilder {
         return request
     }
 
-    private func setHeaders(on request: inout URLRequest) throws(RequestLocalError) {
+    private func setHeaders(on request: inout URLRequest) throws(NetworkError) {
         guard let networkConstants else {
-            throw .checkApiConfiguration
+            throw NetworkError(type: .checkApiConfiguration)
         }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(networkConstants.authHeaderValue, forHTTPHeaderField: "Authorization")
