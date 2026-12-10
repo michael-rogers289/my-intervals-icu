@@ -11,23 +11,54 @@ import Foundation
 @MainActor
 final class GlobalErrorViewModel {
 
-    struct ErrorQueueItem {
+    struct ErrorQueueItem: Identifiable {
+        enum DetailType {
+            case error(LocalizedError)
+            case errorDescription(String)
+        }
+
+        let id: Int
         let title: String
-        let error: LocalizedError
+        let detailType: DetailType
+
+        var description: String {
+            switch detailType {
+            case .error(let error):
+                error.localizedDescription
+            case .errorDescription(let description):
+                description
+            }
+        }
     }
 
     private(set) var errorQueue: [ErrorQueueItem] = []
 
     func presentError(_ error: LocalizedError, title: String? = nil) {
+        presentError(.error(error), title: title)
+    }
+
+    func presentError(_ description: String, title: String? = nil) {
+        presentError(.errorDescription(description), title: title)
+    }
+
+    func presentError(_ error: ErrorQueueItem.DetailType, title: String? = nil) {
         let title = title ?? "Error"
-        errorQueue.append(.init(title: title, error: error))
+        errorQueue.append(
+            ErrorQueueItem(
+                id: errorQueue.count + 1,
+                title: title,
+                detailType: error
+            )
+        )
     }
 
     func clearAllErrors() {
         errorQueue.removeAll()
     }
 
-    func dismissError(at index: Int) {
-        errorQueue.remove(at: index)
+    func dismissError(_ errorItem: ErrorQueueItem) {
+        errorQueue.removeAll { item in
+            errorItem.id == item.id
+        }
     }
 }

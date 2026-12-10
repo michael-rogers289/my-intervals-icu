@@ -30,7 +30,7 @@ struct ErrorView: View {
                 .tint(.primary)
             }
 
-            Text(errorItem.error.localizedDescription)
+            Text(errorItem.description)
                 .font(.body)
         }
         .padding(.spacingLarge)
@@ -43,8 +43,9 @@ struct ErrorView: View {
 #Preview {
     ErrorView(
         errorItem: GlobalErrorViewModel.ErrorQueueItem(
+            id: 1,
             title: "Error Doing Something",
-            error: NetworkError.ErrorType.checkApiConfiguration
+            detailType: .errorDescription("Something went wrong. Please try again.")
         ),
         onDismiss: { }
     )

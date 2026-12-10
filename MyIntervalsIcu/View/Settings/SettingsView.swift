@@ -38,7 +38,6 @@ struct SettingsView: View {
                     .font(.caption2)
                 }
 
-
                 Button(role: .confirm) {
                     settingsViewModel.testAndSaveApiCredentials()
                 } label: {

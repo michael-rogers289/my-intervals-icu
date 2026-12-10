@@ -16,10 +16,9 @@ struct PagingErrorView: View {
         if !errorViewModel.errorQueue.isEmpty {
             ScrollView(.horizontal) {
                 HStack(spacing: .zero) {
-                    ForEach(0..<errorViewModel.errorQueue.count, id: \.self) { errorIndex in
-                        let errorItem = errorViewModel.errorQueue[errorIndex]
+                    ForEach(errorViewModel.errorQueue) { errorItem in
                         ErrorView(errorItem: errorItem) {
-                            errorViewModel.dismissError(at: errorIndex)
+                            errorViewModel.dismissError(errorItem)
                         }
                     }
                 }
