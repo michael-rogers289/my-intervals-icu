@@ -13,18 +13,21 @@ struct PagingErrorView: View {
     @State private var errorViewModel =  Container.shared.errorViewModel.resolve()
 
     var body: some View {
-        if !errorViewModel.errorQueue.isEmpty {
-            ScrollView(.horizontal) {
-                HStack(spacing: .zero) {
-                    ForEach(errorViewModel.errorQueue) { errorItem in
-                        ErrorView(errorItem: errorItem) {
-                            errorViewModel.dismissError(errorItem)
-                        }
+        ScrollView(.horizontal) {
+            HStack(spacing: .zero) {
+                ForEach(errorViewModel.errorQueue) { errorItem in
+                    ErrorView(errorItem: errorItem) {
+                        errorViewModel.dismissError(errorItem)
                     }
+                    .transition(.scale.combined(with: .opacity))
+                    .containerRelativeFrame(.horizontal)
+                    Spacer()
                 }
             }
-            .scrollTargetBehavior(.paging)
         }
+        .animation(.easeInOut, value: errorViewModel.errorQueue.count)
+        .scrollTargetBehavior(.paging)
+        .scrollIndicators(.hidden)
     }
 }
 

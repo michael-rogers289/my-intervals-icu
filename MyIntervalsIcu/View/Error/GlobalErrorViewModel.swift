@@ -45,7 +45,7 @@ final class GlobalErrorViewModel {
         let title = title ?? "Error"
         errorQueue.append(
             ErrorQueueItem(
-                id: errorQueue.count + 1,
+                id: errorQueue.last?.id.advanced(by: 1) ?? 1,
                 title: title,
                 detailType: error
             )
