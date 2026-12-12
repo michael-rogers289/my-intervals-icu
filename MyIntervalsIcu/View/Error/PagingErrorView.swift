@@ -12,6 +12,8 @@ struct PagingErrorView: View {
 
     @State private var errorViewModel =  Container.shared.errorViewModel.resolve()
 
+    @State private var currentPage: GlobalErrorViewModel.ErrorQueueItem.ID?
+
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: .zero) {
@@ -21,13 +23,24 @@ struct PagingErrorView: View {
                     }
                     .transition(.scale.combined(with: .opacity))
                     .containerRelativeFrame(.horizontal)
+
                     Spacer()
                 }
             }
+            .scrollTargetLayout()
         }
-        .animation(.easeInOut, value: errorViewModel.errorQueue.count)
         .scrollTargetBehavior(.paging)
         .scrollIndicators(.hidden)
+        .onScrollTargetVisibilityChange(idType: GlobalErrorViewModel.ErrorQueueItem.ID.self) { item in
+            currentPage = item.first
+        }
+        .overlay(alignment: Alignment(horizontal: .center, vertical: .bottom)) {
+            PagingIndicatorView(
+                pageTags: errorViewModel.errorQueue,
+                currentPage: $currentPage
+            )
+        }
+        .animation(.easeInOut, value: errorViewModel.errorQueue.count)
     }
 }
 
