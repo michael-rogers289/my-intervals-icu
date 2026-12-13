@@ -11,25 +11,31 @@ import GRDB
 
 extension Container {
 
+    var databaseClearing: Factory<DatabaseClearing> {
+        self {
+            DatabaseClearer(databaseQueue: Container.shared.databaseQueue.resolve())
+        }
+    }
+
     var activityDao: Factory<ActivityDao> {
         self {
             ActivityDao(
                 databaseQueue: Container.shared.databaseQueue.resolve(),
                 calendarRepository: Container.shared.calendarRepository.resolve()
             )
-        }.singleton
+        }
     }
 
     var streamDao: Factory<StreamDao> {
         self {
             StreamDao(databaseQueue: Container.shared.databaseQueue.resolve())
-        }.singleton
+        }
     }
 
     var activityCoordinateDao: Factory<ActivityCoordinateDao> {
         self {
             ActivityCoordinateDao(databaseQueue: Container.shared.databaseQueue.resolve())
-        }.singleton
+        }
     }
 
     var databaseQueue: Factory<DatabaseQueue> {
@@ -41,31 +47,18 @@ extension Container {
 #endif
 
         do {
-            if inMemoryDatabase {
-                return try DatabaseQueue(named: "com.myintervalsicu.database.sqlite")
+            let databaseQueue: DatabaseQueue = if inMemoryDatabase {
+                try DatabaseQueue(named: "com.myintervalsicu.database.sqlite")
             } else {
-                let defaultFileManager = FileManager.default
-
-                let userDirectory = try FileManager.default.url(
-                    for: .documentDirectory,
-                    in: .userDomainMask,
-                    appropriateFor: nil,
-                    create: true,
-                )
-                // recommended to add file to directory for encryption / backup purposes
-                let databaseDirectory = userDirectory.appending(path: "database")
-
-                if !defaultFileManager.fileExists(atPath: databaseDirectory.path()) {
-                    try FileManager.default.createDirectory(at: databaseDirectory, withIntermediateDirectories: true)
-                }
-
-                return try DatabaseQueue(
-                    path: databaseDirectory
+                try DatabaseQueue(
+                    path: try FileManager.default.getDatabaseUrl()
                         .appendingPathComponent("myintervals.sqlite")
                         .path(),
                     configuration: Configuration()
                 )
             }
+            try databaseQueue.createTables()
+            return databaseQueue
         } catch {
             fatalError("Unable to spin up database \(error)")
         }

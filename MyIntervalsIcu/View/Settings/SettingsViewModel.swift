@@ -13,7 +13,9 @@ import SwiftUI
 final class SettingsViewModel {
 
     private let keychainRepository = Container.shared.keychainRepository.resolve()
+    private let databaseClearing = Container.shared.databaseClearing.resolve()
     private let athleteRepository = Container.shared.athleteRepository.resolve()
+    private let viewLogger = Container.shared.viewLogger.resolve()
     private let errorViewModel = Container.shared.errorViewModel.resolve()
 
     private(set) var isLoading: Bool = false
@@ -43,9 +45,20 @@ final class SettingsViewModel {
     }
 
     func logout() {
+        guard !isLoading else { return }
+        isLoading = true
         keychainRepository.athleteId = nil
         keychainRepository.apiKey = nil
+        Container.shared.networkConstants.reset()
         onDisappear()
+        Task {
+            do {
+                try await databaseClearing.clearDatabase()
+            } catch {
+                viewLogger.logError(message: "Error clearing database: \(error)")
+            }
+            isLoading = false
+        }
     }
 
     func testAndSaveApiCredentials() {

@@ -21,11 +21,6 @@ final class ActivityDao: Sendable {
     ) {
         self.calendarRepository = calendarRepository
         self.databaseQueue = databaseQueue
-        do {
-            try databaseQueue.createTables()
-        } catch let error {
-            fatalError("Failed to create database tables\(error)")
-        }
     }
 
     func insertAll(
