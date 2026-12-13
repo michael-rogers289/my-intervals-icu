@@ -13,16 +13,16 @@ protocol DatabaseClearing {
 
 final class DatabaseClearer: DatabaseClearing {
 
-    private let databaseQueue: DatabaseQueue
+    private let databaseAccessor: DatabaseAccessible
 
-    init(databaseQueue: DatabaseQueue) {
-        self.databaseQueue = databaseQueue
+    init(databaseAccessor: DatabaseAccessible) {
+        self.databaseAccessor = databaseAccessor
     }
 
     func clearDatabase() async throws {
-        try await databaseQueue.erase()
-        try databaseQueue.createTables()
-        try await databaseQueue.vacuum()
+        try await databaseAccessor.erase()
+        try databaseAccessor.createTables()
+        try await databaseAccessor.vacuum()
     }
 
 }

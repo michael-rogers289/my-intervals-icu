@@ -10,19 +10,19 @@ import GRDB
 import GRDBSQLite
 import SqlDsl
 
-nonisolated
-extension DatabaseQueue {
+private enum Tables: String {
+    case activity = "Activity"
+    case summaryChartBar = "SummaryChartBar"
+    case activityPowerZone = "ActivityPowerZone"
+    case activityheartRateZone = "ActivityHeartRateZone"
+    case stream = "Stream"
+    case streamTypeLink = "StreamTypeLink"
+    case activityCoordinate = "ActivityCoordinate"
+    case activityFtpZone = "ActivityFtpZone"
+}
 
-    enum Tables: String {
-        case activity = "Activity"
-        case summaryChartBar = "SummaryChartBar"
-        case activityPowerZone = "ActivityPowerZone"
-        case activityheartRateZone = "ActivityHeartRateZone"
-        case stream = "Stream"
-        case streamTypeLink = "StreamTypeLink"
-        case activityCoordinate = "ActivityCoordinate"
-        case activityFtpZone = "ActivityFtpZone"
-    }
+nonisolated
+extension DatabaseAccessible {
 
     func createTables() throws {
         try write { database in

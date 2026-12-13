@@ -13,14 +13,14 @@ extension Container {
 
     var databaseClearing: Factory<DatabaseClearing> {
         self {
-            DatabaseClearer(databaseQueue: Container.shared.databaseQueue.resolve())
+            DatabaseClearer(databaseAccessor: Container.shared.databaseAccessor.resolve())
         }
     }
 
     var activityDao: Factory<ActivityDao> {
         self {
             ActivityDao(
-                databaseQueue: Container.shared.databaseQueue.resolve(),
+                databaseAccessor: Container.shared.databaseAccessor.resolve(),
                 calendarRepository: Container.shared.calendarRepository.resolve()
             )
         }
@@ -28,17 +28,17 @@ extension Container {
 
     var streamDao: Factory<StreamDao> {
         self {
-            StreamDao(databaseQueue: Container.shared.databaseQueue.resolve())
+            StreamDao(databaseAccessor: Container.shared.databaseAccessor.resolve())
         }
     }
 
     var activityCoordinateDao: Factory<ActivityCoordinateDao> {
         self {
-            ActivityCoordinateDao(databaseQueue: Container.shared.databaseQueue.resolve())
+            ActivityCoordinateDao(databaseAccessor: Container.shared.databaseAccessor.resolve())
         }
     }
 
-    var databaseQueue: Factory<DatabaseQueue> {
+    var databaseAccessor: Factory<DatabaseAccessible> {
         self {
 #if DEBUG
         let inMemoryDatabase = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
@@ -47,18 +47,18 @@ extension Container {
 #endif
 
         do {
-            let databaseQueue: DatabaseQueue = if inMemoryDatabase {
+            let databaseAccessor: DatabaseAccessible = if inMemoryDatabase {
                 try DatabaseQueue(named: "com.myintervalsicu.database.sqlite")
             } else {
-                try DatabaseQueue(
+                try DatabasePool(
                     path: try FileManager.default.getDatabaseUrl()
                         .appendingPathComponent("myintervals.sqlite")
                         .path(),
                     configuration: Configuration()
                 )
             }
-            try databaseQueue.createTables()
-            return databaseQueue
+            try databaseAccessor.createTables()
+            return databaseAccessor
         } catch {
             fatalError("Unable to spin up database \(error)")
         }

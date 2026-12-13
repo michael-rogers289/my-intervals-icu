@@ -12,21 +12,21 @@ import SqlDsl
 
 final class StreamDao: Sendable {
 
-    private let databaseQueue: DatabaseQueue
+    private let databaseAccessor: DatabaseAccessible
     private static let streamVirtualTable = Table("VirtualStreamType")
 
-    init(databaseQueue: DatabaseQueue) {
-        self.databaseQueue = databaseQueue
+    init(databaseAccessor: DatabaseAccessible) {
+        self.databaseAccessor = databaseAccessor
     }
 
     func store(streamTypeLinks: [StreamTypeLink]) async {
-        try? await databaseQueue.write { database in
+        try? await databaseAccessor.write { database in
             try streamTypeLinks.insertAll(in: database)
         }
     }
 
     func store(streams: [Stream]) async throws {
-        try await databaseQueue.write { database in
+        try await databaseAccessor.write { database in
             try streams.insertAll(in: database)
         }
     }
@@ -38,7 +38,7 @@ final class StreamDao: Sendable {
                 .order(Stream.Columns.order.asc)
                 .fetchAll(database)
         }
-        .publisher(in: databaseQueue)
+        .publisher(in: databaseAccessor)
         .eraseToAnyPublisher()
     }
 
@@ -67,7 +67,7 @@ final class StreamDao: Sendable {
                 .asRequest(of: StreamSummary.self)
                 .fetchAll(database)
         }
-        .publisher(in: databaseQueue)
+        .publisher(in: databaseAccessor)
         .eraseToAnyPublisher()
     }
 
@@ -98,7 +98,7 @@ final class StreamDao: Sendable {
                 streams: Dictionary(grouping: streams, by: \.type)
             )
         }
-        .publisher(in: databaseQueue)
+        .publisher(in: databaseAccessor)
         .eraseToAnyPublisher()
     }
 
@@ -108,7 +108,7 @@ final class StreamDao: Sendable {
                 .filter { $0.activityId == activityId }
                 .fetchAll(database)
         }
-        .publisher(in: databaseQueue)
+        .publisher(in: databaseAccessor)
         .eraseToAnyPublisher()
     }
 

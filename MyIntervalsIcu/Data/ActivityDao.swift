@@ -13,14 +13,14 @@ import GRDB
 final class ActivityDao: Sendable {
 
     let calendarRepository: CalendarRepository
-    private let databaseQueue: DatabaseQueue
+    private let databaseAccessor: DatabaseAccessible
 
     init(
-        databaseQueue: DatabaseQueue,
+        databaseAccessor: DatabaseAccessible,
         calendarRepository: CalendarRepository
     ) {
         self.calendarRepository = calendarRepository
-        self.databaseQueue = databaseQueue
+        self.databaseAccessor = databaseAccessor
     }
 
     func insertAll(
@@ -30,7 +30,7 @@ final class ActivityDao: Sendable {
         summaryChartBars: [SummaryChartBar],
         ftpZones: [ActivityFtpZone],
     ) async throws {
-        try await databaseQueue.write { database in
+        try await databaseAccessor.write { database in
             try activities.insertAll(in: database)
             try heartRateZones.insertAll(in: database)
             try powerZones.insertAll(in: database)
@@ -47,7 +47,7 @@ final class ActivityDao: Sendable {
                 .filter { interval.contains($0.startDate) }
                 .sorted { $0.startDate > $1.startDate }
         }
-        .publisher(in: databaseQueue)
+        .publisher(in: databaseAccessor)
         .eraseToAnyPublisher()
     }
 
@@ -55,14 +55,14 @@ final class ActivityDao: Sendable {
         ValueObservation.tracking { database in
             try Activity.filter(id: id).fetchOne(database)
         }
-        .publisher(in: databaseQueue)
+        .publisher(in: databaseAccessor)
         .eraseToAnyPublisher()
     }
 
     func getGroupedSummaryChartBars(
         for activityIds: [Activity.ActivityId]
     ) async throws -> [String: [SummaryChartBar]] {
-        return try await databaseQueue.read { database in
+        return try await databaseAccessor.read { database in
             return Dictionary(
                 grouping: try SummaryChartBar
                     .filter(activityIds.contains(SummaryChartBar.Columns.activityId))
@@ -83,7 +83,7 @@ final class ActivityDao: Sendable {
                 )
                 return try Double.fetchOne($0, sql: statement.raw) ?? 0.0
             }
-            .publisher(in: databaseQueue)
+            .publisher(in: databaseAccessor)
             .eraseToAnyPublisher()
     }
 
@@ -158,7 +158,7 @@ final class ActivityDao: Sendable {
                         )
                     }
             }
-            .publisher(in: databaseQueue)
+            .publisher(in: databaseAccessor)
             .eraseToAnyPublisher()
     }
 

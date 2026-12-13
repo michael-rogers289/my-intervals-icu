@@ -11,14 +11,14 @@ import GRDB
 
 final class ActivityCoordinateDao {
 
-    private let databaseQueue: DatabaseQueue
+    private let databaseAccessor: DatabaseAccessible
 
-    init(databaseQueue: DatabaseQueue) {
-        self.databaseQueue = databaseQueue
+    init(databaseAccessor: DatabaseAccessible) {
+        self.databaseAccessor = databaseAccessor
     }
 
     func storeCoordinates(_ activityCoordinates: [ActivityCoordinate]) async throws {
-        try await databaseQueue.write { database in
+        try await databaseAccessor.write { database in
             try activityCoordinates.insertAll(in: database)
         }
     }
@@ -32,7 +32,7 @@ final class ActivityCoordinateDao {
                 .order { $0.order.asc }
                 .fetchAll(database)
         }
-        .publisher(in: databaseQueue)
+        .publisher(in: databaseAccessor)
         .eraseToAnyPublisher()
     }
 
