@@ -5,6 +5,7 @@
 //  Created by Mike Rogers on 12/7/26.
 //
 
+import Combine
 import FactoryKit
 import SwiftUI
 
@@ -18,8 +19,14 @@ final class SettingsViewModel {
     private let viewLogger = Container.shared.viewLogger.resolve()
     private let errorViewModel = Container.shared.errorViewModel.resolve()
 
+    private var userDefaultsCancellable: AnyCancellable?
+
     private(set) var isLoading: Bool = false
     private(set) var lastTestWasSuccessful: Bool?
+
+    @UserDefaultsItem(key: "uses_metric_activity_measurement", defaultValue: false)
+    @ObservationIgnored
+    var usesMetricActivityMeasurement: Bool
 
     var athleteId: String = ""
     var apiKey: String = ""

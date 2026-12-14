@@ -38,31 +38,39 @@ struct SettingsView: View {
                     .font(.caption2)
                 }
 
-                Button(role: .confirm) {
-                    settingsViewModel.testAndSaveApiCredentials()
-                } label: {
-                    HStack {
-                        Text("Test and Update Credentials")
-                        Spacer()
-                        if settingsViewModel.isLoading {
-                            ProgressView()
-                        } else if settingsViewModel.lastTestWasSuccessful == true {
-                            Image(systemName: "checkmark.circle.fill")
-                                .tint(.green)
-                        } else if settingsViewModel.lastTestWasSuccessful == false {
-                            Image(systemName: "xmark.circle.fill")
-                                .tint(.red)
+                Section {
+                    Button(role: .confirm) {
+                        settingsViewModel.testAndSaveApiCredentials()
+                    } label: {
+                        HStack {
+                            Text("Test and Update Credentials")
+                            Spacer()
+                            if settingsViewModel.isLoading {
+                                ProgressView()
+                            } else if settingsViewModel.lastTestWasSuccessful == true {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .tint(.green)
+                            } else if settingsViewModel.lastTestWasSuccessful == false {
+                                Image(systemName: "xmark.circle.fill")
+                                    .tint(.red)
+                            }
+                        }
+                    }
+                    .tint(.primary)
+                    .disabled(settingsViewModel.isLoading)
+
+                    if settingsViewModel.isLoggedIn {
+                        Button(role: .destructive) {
+                            settingsViewModel.logout()
+                        } label: {
+                            Text("Logout")
                         }
                     }
                 }
-                .tint(.primary)
-                .disabled(settingsViewModel.isLoading)
 
-                if settingsViewModel.isLoggedIn {
-                    Button(role: .destructive) {
-                        settingsViewModel.logout()
-                    } label: {
-                        Text("Logout")
+                Section {
+                    Toggle(isOn: $settingsViewModel.usesMetricActivityMeasurement) {
+                        Text("Metric Measurements")
                     }
                 }
             }
