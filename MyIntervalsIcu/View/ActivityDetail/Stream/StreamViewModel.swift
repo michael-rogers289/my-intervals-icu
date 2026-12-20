@@ -68,7 +68,7 @@ final class StreamViewModel {
             guard let selectedActivityId = selectedActivityId else { return }
             let selectedStreams = selectableStreamTypes
                 .filter { $0.isSelected }
-                .map { $0.streamType.asData }
+                .map { $0.dataType.asData }
 
             startStreamObservation(
                 with: selectedActivityId,
@@ -129,9 +129,9 @@ final class StreamViewModel {
 
                 self?.selectableStreamTypes = $0.compactMap {
                     guard let streamType = ActivityDataType(streamType: $0) else { return nil }
-                    return StreamLegendViewData(streamType: streamType, isSelected: streamType.defaultPlottable)
+                    return StreamLegendViewData(dataType: streamType, isSelected: streamType.defaultPlottable)
                 }
-                .sorted { $0.streamType.rawValue < $1.streamType.rawValue }
+                .sorted { $0.dataType.rawValue < $1.dataType.rawValue }
             }
     }
 

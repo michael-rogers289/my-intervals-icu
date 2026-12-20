@@ -34,9 +34,9 @@ struct StreamLegendView: View {
             let data = viewData[index]
             ToggleableButton(
                 isSelected: data.isSelected,
-                label: Text(data.streamType.title).font(.caption)) {
+                label: Text(data.dataType.title).font(.caption)) {
                     Circle()
-                        .fill(data.streamType.color)
+                        .fill(data.dataType.color)
                         .frame(width: .spacingMedium)
                 } onTap: {
                     withAnimation {
@@ -90,15 +90,15 @@ private struct ToggleableButton<LabelView: View>: View {
     let viewDataBinding = Binding(get: {
         [
             StreamLegendViewData(
-                streamType: .watts,
+                dataType: .watts,
                 isSelected: true
             ),
             StreamLegendViewData(
-                streamType: .heartrate,
+                dataType: .heartrate,
                 isSelected: true
             ),
             StreamLegendViewData(
-                streamType: .cadence,
+                dataType: .cadence,
                 isSelected: false
             )
         ]
