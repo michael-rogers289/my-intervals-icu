@@ -21,17 +21,17 @@ struct StreamView: View {
                 .padding(.top, .spacingLarge)
 
             VStack(alignment: .center, spacing: .spacingLarge) {
-                ForEach(viewModel.viewData, id: \.streamType) { timeSeries in
+                ForEach(viewModel.viewData, id: \.dataType) { timeSeries in
                     GroupBox {
                         StreamChartView(
                             viewData: timeSeries,
                             isAreaChart: timeSeries.isAreaChart,
                         )
                         .aspectRatio(1.0 / 0.2, contentMode: .fill)
-                        if let summary = viewModel.summaryViewData[timeSeries.streamType] {
+                        if let summary = viewModel.summaryViewData[timeSeries.dataType] {
                             StreamSummaryView(
                                 firstViewData: summary,
-                                secondViewData: viewModel.filteredSummaryViewData[timeSeries.streamType],
+                                secondViewData: viewModel.filteredSummaryViewData[timeSeries.dataType],
                                 selectedTimeRangeViewData: selectedTimeRangeViewData
                             )
                                 .padding(.top, .spacingLarge)
@@ -40,7 +40,7 @@ struct StreamView: View {
                         Text(timeSeries.title)
                             .padding(.bottom, .spacingLarge)
                     }
-                    .scrollPosition(id: .constant(timeSeries.streamType), anchor: .center)
+                    .scrollPosition(id: .constant(timeSeries.dataType), anchor: .center)
                 }
             }
             .padding(.top, .spacingLarge)

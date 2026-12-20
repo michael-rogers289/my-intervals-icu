@@ -24,33 +24,33 @@ struct StreamViewData {
             case gradient([Gradient.Stop])
         }
 
-        let streamType: ActivityDataType
+        let dataType: ActivityDataType
         let colorType: ColorType
         let plottableData: [Point]
         let usesMetricUnits: Bool
 
-        init(streamType: ActivityDataType, colorType: ColorType, plottableData: [Point], usesMetricUnits: Bool) {
-            self.streamType = streamType
+        init(dataType: ActivityDataType, colorType: ColorType, plottableData: [Point], usesMetricUnits: Bool) {
+            self.dataType = dataType
             self.colorType = colorType
             self.plottableData = plottableData
             self.usesMetricUnits = usesMetricUnits
         }
 
-        init(streamType: ActivityDataType, plottableData: [Point], usesMetricUnits: Bool) {
+        init(dataType: ActivityDataType, plottableData: [Point], usesMetricUnits: Bool) {
             self.init(
-                streamType: streamType,
-                colorType: .solid(streamType.color),
+                dataType: dataType,
+                colorType: .solid(dataType.color),
                 plottableData: plottableData,
                 usesMetricUnits: usesMetricUnits
             )
         }
 
         subscript<T>(dynamicMember dynamicMember: KeyPath<ActivityDataType, T>) -> T {
-            streamType[keyPath: dynamicMember]
+            dataType[keyPath: dynamicMember]
         }
 
         func displayMeasurement(for value: Double) -> String {
-            let measurement = streamType.measurement(at: value, usesMetricUnits: usesMetricUnits)
+            let measurement = dataType.measurement(at: value, usesMetricUnits: usesMetricUnits)
             return "\(measurement.measurement.formatted(measurement.getFormat(withFractionLength: 0)))"
         }
     }

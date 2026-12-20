@@ -111,14 +111,14 @@ struct StreamChartViewChart: View {
                 AreaPlot(
                     viewData.plottableData,
                     x: .value("Time", \.x),
-                    y: .value(viewData.streamType.title, \.y)
+                    y: .value(viewData.dataType.title, \.y)
                 )
                 .foregroundStyle(foregroundStyle)
             } else {
                 LinePlot(
                     viewData.plottableData,
                     x: .value("Time", \.x),
-                    y: .value(viewData.streamType.title, \.y)
+                    y: .value(viewData.dataType.title, \.y)
                 )
                 .foregroundStyle(foregroundStyle)
             }

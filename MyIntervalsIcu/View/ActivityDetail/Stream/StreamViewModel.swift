@@ -57,7 +57,7 @@ final class StreamViewModel {
 
     var fullStreamSummaryViewData: FullStreamSummaryViewData {
         FullStreamSummaryViewData(
-            dataTypes: viewData.map { $0.streamType },
+            dataTypes: viewData.map { $0.dataType },
             summaryViewData: summaryViewData,
             filteredSummaryViewData: filteredSummaryViewData
         )
@@ -128,8 +128,8 @@ final class StreamViewModel {
                 self?.getStreams(forActivity: selectedActivityId, with: $0)
 
                 self?.selectableStreamTypes = $0.compactMap {
-                    guard let streamType = ActivityDataType(streamType: $0) else { return nil }
-                    return StreamLegendViewData(dataType: streamType, isSelected: streamType.defaultPlottable)
+                    guard let dataType = ActivityDataType(streamType: $0) else { return nil }
+                    return StreamLegendViewData(dataType: dataType, isSelected: dataType.defaultPlottable)
                 }
                 .sorted { $0.dataType.rawValue < $1.dataType.rawValue }
             }
@@ -203,10 +203,10 @@ final class StreamViewModel {
             self?.viewLogger.logError(message: "Streams error: \($0)")
         } onReceieveValue: { [weak self] streamSummary, usesMetricUnits in
             self?.viewData = streamSummary.streams.compactMap { (key, value) -> StreamViewData.TimeSeries? in
-                guard let timeSeriesType = ActivityDataType(streamType: key) else { return nil }
+                guard let dataType = ActivityDataType(streamType: key) else { return nil }
                 let plottableData = value.map { StreamViewData.Point(x: Double($0.order), y: $0.value) }
 
-                return if timeSeriesType == .watts {
+                return if dataType == .watts {
                     self?.getPowerTimeSeries(
                         using: plottableData,
                         andFtpZoneSummary: streamSummary.activityFtpSummary,
@@ -214,12 +214,12 @@ final class StreamViewModel {
                     )
                 } else {
                     StreamViewData.TimeSeries(
-                        streamType: timeSeriesType,
+                        dataType: dataType,
                         plottableData: plottableData,
                         usesMetricUnits: usesMetricUnits
                     )
                 }
-            }.sorted { $0.streamType.rawValue < $1.streamType.rawValue }
+            }.sorted { $0.dataType.rawValue < $1.dataType.rawValue }
 
             self?.viewLogger.logDebug(message: "received streams")
         }
@@ -234,7 +234,7 @@ final class StreamViewModel {
               let minPower = plottableData.min(by: { $0.y < $1.y }),
               let maxPower = plottableData.max(by: { $0.y < $1.y }) else {
             return StreamViewData.TimeSeries(
-                    streamType: .watts,
+                    dataType: .watts,
                     colorType: .solid(ActivityDataType.watts.color),
                     plottableData: plottableData,
                     usesMetricUnits: usesMetricUnits
@@ -253,7 +253,7 @@ final class StreamViewModel {
             )
         }
         return StreamViewData.TimeSeries(
-            streamType: .watts,
+            dataType: .watts,
             colorType: .gradient(stops),
             plottableData: plottableData,
             usesMetricUnits: usesMetricUnits
