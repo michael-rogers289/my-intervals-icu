@@ -8,22 +8,22 @@
 import Foundation
 
 struct FullStreamSummaryViewData {
-    private(set) var streamTypes: [ActivityDataType]
+    private(set) var dataType: [ActivityDataType]
     private(set) var summaryViewData: [ActivityDataType: StreamSummaryViewData]
     private(set) var filteredSummaryViewData: [ActivityDataType: StreamSummaryViewData]
 
     init(
-        streamTypes: [ActivityDataType] = [],
+        dataTypes: [ActivityDataType] = [],
         summaryViewData: [ActivityDataType: StreamSummaryViewData] = [:],
         filteredSummaryViewData: [ActivityDataType: StreamSummaryViewData] = [:]
     ) {
-        self.streamTypes = streamTypes
+        self.dataType = dataTypes
         self.summaryViewData = summaryViewData
         self.filteredSummaryViewData = filteredSummaryViewData
     }
 
     mutating func update(streamTypes: [ActivityDataType]) {
-        self.streamTypes = streamTypes
+        self.dataType = streamTypes
     }
 
     mutating func update(summaryViewData: [ActivityDataType: StreamSummaryViewData]) {

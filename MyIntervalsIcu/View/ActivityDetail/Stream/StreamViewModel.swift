@@ -57,7 +57,7 @@ final class StreamViewModel {
 
     var fullStreamSummaryViewData: FullStreamSummaryViewData {
         FullStreamSummaryViewData(
-            streamTypes: viewData.map { $0.streamType },
+            dataTypes: viewData.map { $0.streamType },
             summaryViewData: summaryViewData,
             filteredSummaryViewData: filteredSummaryViewData
         )

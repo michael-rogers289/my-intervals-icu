@@ -20,7 +20,7 @@ struct FullStreamSummaryGrid: View {
 
             let viewData = streamViewModel.fullStreamSummaryViewData
 
-            ForEach(viewData.streamTypes, id: \.self) { key in
+            ForEach(viewData.dataType, id: \.self) { key in
                 if let summaryViewData = viewData.summaryViewData[key] {
                     StreamSummaryGridRow(dataColumnAlignment: .trailing, viewData: summaryViewData) {
                         Label(
