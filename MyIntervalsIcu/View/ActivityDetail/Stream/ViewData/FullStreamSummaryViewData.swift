@@ -8,29 +8,29 @@
 import Foundation
 
 struct FullStreamSummaryViewData {
-    private(set) var streamTypes: [TimeSeriesStreamType]
-    private(set) var summaryViewData: [TimeSeriesStreamType: StreamSummaryViewData]
-    private(set) var filteredSummaryViewData: [TimeSeriesStreamType: StreamSummaryViewData]
+    private(set) var streamTypes: [ActivityDataType]
+    private(set) var summaryViewData: [ActivityDataType: StreamSummaryViewData]
+    private(set) var filteredSummaryViewData: [ActivityDataType: StreamSummaryViewData]
 
     init(
-        streamTypes: [TimeSeriesStreamType] = [],
-        summaryViewData: [TimeSeriesStreamType: StreamSummaryViewData] = [:],
-        filteredSummaryViewData: [TimeSeriesStreamType: StreamSummaryViewData] = [:]
+        streamTypes: [ActivityDataType] = [],
+        summaryViewData: [ActivityDataType: StreamSummaryViewData] = [:],
+        filteredSummaryViewData: [ActivityDataType: StreamSummaryViewData] = [:]
     ) {
         self.streamTypes = streamTypes
         self.summaryViewData = summaryViewData
         self.filteredSummaryViewData = filteredSummaryViewData
     }
 
-    mutating func update(streamTypes: [TimeSeriesStreamType]) {
+    mutating func update(streamTypes: [ActivityDataType]) {
         self.streamTypes = streamTypes
     }
 
-    mutating func update(summaryViewData: [TimeSeriesStreamType: StreamSummaryViewData]) {
+    mutating func update(summaryViewData: [ActivityDataType: StreamSummaryViewData]) {
         self.summaryViewData = summaryViewData
     }
 
-    mutating func update(filteredSummaryViewData: [TimeSeriesStreamType: StreamSummaryViewData]) {
+    mutating func update(filteredSummaryViewData: [ActivityDataType: StreamSummaryViewData]) {
         self.filteredSummaryViewData = filteredSummaryViewData
     }
 }

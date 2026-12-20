@@ -52,8 +52,8 @@ final class StreamViewModel {
     // MARK: Public Variables
 
     private(set) var viewData: [StreamViewData.TimeSeries] = []
-    private(set) var summaryViewData: [TimeSeriesStreamType: StreamSummaryViewData] = [:]
-    private(set) var filteredSummaryViewData: [TimeSeriesStreamType: StreamSummaryViewData] = [:]
+    private(set) var summaryViewData: [ActivityDataType: StreamSummaryViewData] = [:]
+    private(set) var filteredSummaryViewData: [ActivityDataType: StreamSummaryViewData] = [:]
 
     var fullStreamSummaryViewData: FullStreamSummaryViewData {
         FullStreamSummaryViewData(
@@ -128,7 +128,7 @@ final class StreamViewModel {
                 self?.getStreams(forActivity: selectedActivityId, with: $0)
 
                 self?.selectableStreamTypes = $0.compactMap {
-                    guard let streamType = TimeSeriesStreamType(streamType: $0) else { return nil }
+                    guard let streamType = ActivityDataType(streamType: $0) else { return nil }
                     return StreamLegendViewData(streamType: streamType, isSelected: streamType.defaultPlottable)
                 }
                 .sorted { $0.streamType.rawValue < $1.streamType.rawValue }
@@ -203,7 +203,7 @@ final class StreamViewModel {
             self?.viewLogger.logError(message: "Streams error: \($0)")
         } onReceieveValue: { [weak self] streamSummary, usesMetricUnits in
             self?.viewData = streamSummary.streams.compactMap { (key, value) -> StreamViewData.TimeSeries? in
-                guard let timeSeriesType = TimeSeriesStreamType(streamType: key) else { return nil }
+                guard let timeSeriesType = ActivityDataType(streamType: key) else { return nil }
                 let plottableData = value.map { StreamViewData.Point(x: Double($0.order), y: $0.value) }
 
                 return if timeSeriesType == .watts {
@@ -235,7 +235,7 @@ final class StreamViewModel {
               let maxPower = plottableData.max(by: { $0.y < $1.y }) else {
             return StreamViewData.TimeSeries(
                     streamType: .watts,
-                    colorType: .solid(TimeSeriesStreamType.watts.color),
+                    colorType: .solid(ActivityDataType.watts.color),
                     plottableData: plottableData,
                     usesMetricUnits: usesMetricUnits
                 )
@@ -263,9 +263,9 @@ final class StreamViewModel {
 
 fileprivate extension Array<StreamSummary> {
 
-    func toSummaryViewData(usesMetricUnits: Bool) -> [TimeSeriesStreamType: StreamSummaryViewData] {
+    func toSummaryViewData(usesMetricUnits: Bool) -> [ActivityDataType: StreamSummaryViewData] {
         self.reduce(into: [:]) { summaryDictionary, summary in
-            guard let type = TimeSeriesStreamType(streamType: summary.type) else { return }
+            guard let type = ActivityDataType(streamType: summary.type) else { return }
             summaryDictionary[type] = StreamSummaryViewData(
                 summary: summary,
                 timeSeriesType: type,

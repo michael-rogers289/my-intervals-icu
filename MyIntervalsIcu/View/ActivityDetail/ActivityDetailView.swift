@@ -18,7 +18,7 @@ struct ActivityDetailView: View {
     @Environment(NavigationViewModel.self) private var navigationViewModel
 
     @State private var viewModel = Container.shared.detailViewModel.resolve()
-    @State private var scrollPosition = ScrollPosition(idType: TimeSeriesStreamType.self)
+    @State private var scrollPosition = ScrollPosition(idType: ActivityDataType.self)
 
     @Namespace private var mapNameSpace
 

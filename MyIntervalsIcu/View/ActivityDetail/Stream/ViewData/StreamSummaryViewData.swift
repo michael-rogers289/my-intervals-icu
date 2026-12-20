@@ -22,7 +22,7 @@ struct StreamSummaryViewData {
         self.max = max
     }
 
-    init?(summary: StreamSummary, timeSeriesType: TimeSeriesStreamType, usesMetricUnits: Bool) {
+    init?(summary: StreamSummary, timeSeriesType: ActivityDataType, usesMetricUnits: Bool) {
 
         let average = if timeSeriesType.removesZerosComputingAverage {
             timeSeriesType.measurement(at: summary.averageExcludingZeros, usesMetricUnits: usesMetricUnits)

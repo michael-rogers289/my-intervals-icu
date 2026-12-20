@@ -24,19 +24,19 @@ struct StreamViewData {
             case gradient([Gradient.Stop])
         }
 
-        let streamType: TimeSeriesStreamType
+        let streamType: ActivityDataType
         let colorType: ColorType
         let plottableData: [Point]
         let usesMetricUnits: Bool
 
-        init(streamType: TimeSeriesStreamType, colorType: ColorType, plottableData: [Point], usesMetricUnits: Bool) {
+        init(streamType: ActivityDataType, colorType: ColorType, plottableData: [Point], usesMetricUnits: Bool) {
             self.streamType = streamType
             self.colorType = colorType
             self.plottableData = plottableData
             self.usesMetricUnits = usesMetricUnits
         }
 
-        init(streamType: TimeSeriesStreamType, plottableData: [Point], usesMetricUnits: Bool) {
+        init(streamType: ActivityDataType, plottableData: [Point], usesMetricUnits: Bool) {
             self.init(
                 streamType: streamType,
                 colorType: .solid(streamType.color),
@@ -45,7 +45,7 @@ struct StreamViewData {
             )
         }
 
-        subscript<T>(dynamicMember dynamicMember: KeyPath<TimeSeriesStreamType, T>) -> T {
+        subscript<T>(dynamicMember dynamicMember: KeyPath<ActivityDataType, T>) -> T {
             streamType[keyPath: dynamicMember]
         }
 

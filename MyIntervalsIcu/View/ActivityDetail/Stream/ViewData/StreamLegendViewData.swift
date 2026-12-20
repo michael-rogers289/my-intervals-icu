@@ -9,7 +9,7 @@ import Foundation
 
 struct StreamLegendViewData: Sendable {
 
-    let streamType: TimeSeriesStreamType
+    let streamType: ActivityDataType
     private(set) var isSelected: Bool
 
     mutating func toggle() {

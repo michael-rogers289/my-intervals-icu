@@ -1,5 +1,5 @@
 //
-//  TimeSeriesStreamType.swift
+//  ActivityDataType.swift
 //  MyIntervalsIcu
 //
 //  Created by Mike Rogers on 10/8/26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-enum TimeSeriesStreamType: Int, CaseIterable {
+enum ActivityDataType: Int, CaseIterable {
     case watts = 1
     case heartrate
     case cadence
@@ -26,7 +26,7 @@ enum TimeSeriesStreamType: Int, CaseIterable {
 
     // swiftlint:disable:next cyclomatic_complexity
     init?(streamType: StreamType) {
-        let value: TimeSeriesStreamType? = switch streamType {
+        let value: ActivityDataType? = switch streamType {
         case .time,
                 .distance,
                 .lattitudeLongitude: nil
