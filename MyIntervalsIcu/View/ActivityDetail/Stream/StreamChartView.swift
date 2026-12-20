@@ -36,10 +36,7 @@ struct StreamChartView: View {
                 AxisMarks(position: .leading) { axisMark in
                     AxisGridLine()
                     if let value = axisMark.as(Double.self) {
-                        let measurement = viewData.streamType.measurementType(for: value)
-                        AxisValueLabel(
-                        "\(measurement.measurement.formatted(measurement.getFormat(withFractionLength: 0)))",
-                        )
+                        AxisValueLabel(viewData.displayMeasurement(for: value))
                     }
                 }
             }

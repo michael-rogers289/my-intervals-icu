@@ -22,6 +22,10 @@ final class StreamViewModel {
     private var streamRepository
 
     @ObservationIgnored
+    @Injected(\.defaultStorageRepository)
+    private var defaultStorageRepository
+
+    @ObservationIgnored
     @Injected(\.detailActivityIdSelector)
     private var selectedActivityId
 
@@ -38,6 +42,12 @@ final class StreamViewModel {
     private var selectedTimeRangeSummaryCancellable: AnyCancellable?
     private var summaryStreamCancellable: AnyCancellable?
     private var streamRefreshTask: Task<Void, Never>?
+
+    private var usesMetricUnitsPublisher: AnyPublisher<Bool, Error> {
+        defaultStorageRepository.usesMetricActivityMeasurement
+            .setFailureType(to: Error.self)
+            .eraseToAnyPublisher()
+    }
 
     // MARK: Public Variables
 
@@ -149,11 +159,12 @@ final class StreamViewModel {
                 )
             }
         .removeDuplicates()
+        .combineLatest(usesMetricUnitsPublisher)
         .sink { [weak self] in
             self?.viewLogger.logError(message: "Error getting filtered summaries: \($0)")
-        } onReceieveValue: { [weak self] in
+        } onReceieveValue: { [weak self] summaries, usesMetricUnits in
             self?.viewLogger.logDebug(message: "receiving filtered summaries")
-            self?.filteredSummaryViewData = $0.asSummaryDictionary
+            self?.filteredSummaryViewData = summaries.toSummaryViewData(usesMetricUnits: usesMetricUnits)
         }
     }
 
@@ -168,10 +179,11 @@ final class StreamViewModel {
         summaryStreamCancellable?.cancel()
         summaryStreamCancellable = streamRepository.getSummaries(for: selectedActivityId, filteringBy: types)
             .removeDuplicates()
+            .combineLatest(usesMetricUnitsPublisher)
             .sink { [weak self] in
                 self?.viewLogger.logError(message: "Error getting summaries: \($0)")
-            } onReceieveValue: { [weak self] in
-                self?.summaryViewData = $0.asSummaryDictionary
+            } onReceieveValue: { [weak self] summaries, usesMetricUnits in
+                self?.summaryViewData = summaries.toSummaryViewData(usesMetricUnits: usesMetricUnits)
                 self?.viewLogger.logDebug(message: "receiving summaries")
             }
     }
@@ -186,9 +198,10 @@ final class StreamViewModel {
             for: selectedActivityId,
             filteringBy: types
         )
+        .combineLatest(usesMetricUnitsPublisher)
         .sink { [weak self] in
             self?.viewLogger.logError(message: "Streams error: \($0)")
-        } onReceieveValue: { [weak self] streamSummary in
+        } onReceieveValue: { [weak self] streamSummary, usesMetricUnits in
             self?.viewData = streamSummary.streams.compactMap { (key, value) -> StreamViewData.TimeSeries? in
                 guard let timeSeriesType = TimeSeriesStreamType(streamType: key) else { return nil }
                 let plottableData = value.map { StreamViewData.Point(x: Double($0.order), y: $0.value) }
@@ -196,12 +209,14 @@ final class StreamViewModel {
                 return if timeSeriesType == .watts {
                     self?.getPowerTimeSeries(
                         using: plottableData,
-                        andFtpZoneSummary: streamSummary.activityFtpSummary
+                        andFtpZoneSummary: streamSummary.activityFtpSummary,
+                        usingMetricUnits: usesMetricUnits
                     )
                 } else {
                     StreamViewData.TimeSeries(
                         streamType: timeSeriesType,
-                        plottableData: plottableData
+                        plottableData: plottableData,
+                        usesMetricUnits: usesMetricUnits
                     )
                 }
             }.sorted { $0.streamType.rawValue < $1.streamType.rawValue }
@@ -212,7 +227,8 @@ final class StreamViewModel {
 
     private func getPowerTimeSeries(
         using plottableData: [StreamViewData.Point],
-        andFtpZoneSummary summary: ActivityFtpSummary
+        andFtpZoneSummary summary: ActivityFtpSummary,
+        usingMetricUnits usesMetricUnits: Bool,
     ) -> StreamViewData.TimeSeries {
         guard let activityFtp = summary.activityFtp,
               let minPower = plottableData.min(by: { $0.y < $1.y }),
@@ -220,7 +236,8 @@ final class StreamViewModel {
             return StreamViewData.TimeSeries(
                     streamType: .watts,
                     colorType: .solid(TimeSeriesStreamType.watts.color),
-                    plottableData: plottableData
+                    plottableData: plottableData,
+                    usesMetricUnits: usesMetricUnits
                 )
         }
 
@@ -238,18 +255,22 @@ final class StreamViewModel {
         return StreamViewData.TimeSeries(
             streamType: .watts,
             colorType: .gradient(stops),
-            plottableData: plottableData
+            plottableData: plottableData,
+            usesMetricUnits: usesMetricUnits
         )
     }
 }
 
 fileprivate extension Array<StreamSummary> {
 
-    var asSummaryDictionary: [TimeSeriesStreamType: StreamSummaryViewData] {
+    func toSummaryViewData(usesMetricUnits: Bool) -> [TimeSeriesStreamType: StreamSummaryViewData] {
         self.reduce(into: [:]) { summaryDictionary, summary in
             guard let type = TimeSeriesStreamType(streamType: summary.type) else { return }
-            summaryDictionary[type] = StreamSummaryViewData(summary: summary, timeSeriesType: type)
+            summaryDictionary[type] = StreamSummaryViewData(
+                summary: summary,
+                timeSeriesType: type,
+                usesMetricUnits: usesMetricUnits
+            )
         }
     }
-
 }

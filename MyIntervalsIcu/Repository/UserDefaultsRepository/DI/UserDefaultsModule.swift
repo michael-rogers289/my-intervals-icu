@@ -16,4 +16,10 @@ extension Container {
         }.singleton
     }
 
+    var defaultStorageRepository: Factory<DefaultStorageRepository> {
+        self {
+            DefaultStorageRepository(defaults: Container.shared.defaultStorage.resolve())
+        }
+    }
+
 }

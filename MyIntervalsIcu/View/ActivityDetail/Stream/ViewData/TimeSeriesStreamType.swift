@@ -115,17 +115,37 @@ enum TimeSeriesStreamType: Int, CaseIterable {
         self == .altitude || self == .cadence || self == .coreTemperature
     }
 
-    func measurementType(for value: Double) -> ActivityMeasurement {
+    func measurement(at value: Double, usesMetricUnits: Bool) -> ActivityMeasurement {
+        func measurement(
+            _ measurement: Measurement<Dimension>,
+            convertedToUnitIfNeeded unit: Dimension
+        ) -> Measurement<Dimension> {
+            if usesMetricUnits {
+                measurement
+            } else {
+                measurement.converted(to: unit)
+            }
+        }
+
         let measurement: Measurement<Dimension> = switch self {
         case .watts: Measurement(value: value, unit: UnitPower.watts)
         case .cadence: Measurement(value: value, unit: UnitFrequency.rotationsPerMinute)
         case .heartrate: Measurement(value: value, unit: UnitFrequency.heartBeatsPerMinute)
-        case .altitude: Measurement(value: value, unit: UnitLength.meters)
+        case .altitude: measurement(
+            Measurement(value: value, unit: UnitLength.meters),
+            convertedToUnitIfNeeded: UnitLength.feet
+        )
         case .smoothVelocity,
-                .verticalSpeed: Measurement(value: value, unit: UnitSpeed.metersPerSecond)
-                .converted(to: UnitSpeed.kilometersPerHour)
+                .verticalSpeed: measurement(
+                    Measurement(value: value, unit: UnitSpeed.metersPerSecond),
+                    convertedToUnitIfNeeded: UnitSpeed.milesPerHour
+                )
         case .torque: Measurement(value: value, unit: UnitTorque.newtonMeter)
-        case .temp, .coreTemperature, .skinTemperature: Measurement(value: value, unit: UnitTemperature.celsius)
+        case .temp, .coreTemperature, .skinTemperature: measurement(
+            Measurement(value: value, unit: UnitTemperature.celsius),
+            convertedToUnitIfNeeded: UnitTemperature.fahrenheit
+        )
+
         case .leftRightBalance, .leftPedalSmoothness,
                 .rightPedalSmoothness, .leftTorqueEffectiveness,
                 .rightTorqueEffectiveness:

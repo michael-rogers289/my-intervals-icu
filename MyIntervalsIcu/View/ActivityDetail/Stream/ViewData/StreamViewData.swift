@@ -27,21 +27,31 @@ struct StreamViewData {
         let streamType: TimeSeriesStreamType
         let colorType: ColorType
         let plottableData: [Point]
+        let usesMetricUnits: Bool
 
-        init(streamType: TimeSeriesStreamType, colorType: ColorType, plottableData: [Point]) {
+        init(streamType: TimeSeriesStreamType, colorType: ColorType, plottableData: [Point], usesMetricUnits: Bool) {
             self.streamType = streamType
             self.colorType = colorType
             self.plottableData = plottableData
+            self.usesMetricUnits = usesMetricUnits
         }
 
-        init(streamType: TimeSeriesStreamType, plottableData: [Point]) {
-            self.streamType = streamType
-            self.colorType = .solid(streamType.color)
-            self.plottableData = plottableData
+        init(streamType: TimeSeriesStreamType, plottableData: [Point], usesMetricUnits: Bool) {
+            self.init(
+                streamType: streamType,
+                colorType: .solid(streamType.color),
+                plottableData: plottableData,
+                usesMetricUnits: usesMetricUnits
+            )
         }
 
         subscript<T>(dynamicMember dynamicMember: KeyPath<TimeSeriesStreamType, T>) -> T {
             streamType[keyPath: dynamicMember]
+        }
+
+        func displayMeasurement(for value: Double) -> String {
+            let measurement = streamType.measurement(at: value, usesMetricUnits: usesMetricUnits)
+            return "\(measurement.measurement.formatted(measurement.getFormat(withFractionLength: 0)))"
         }
     }
 

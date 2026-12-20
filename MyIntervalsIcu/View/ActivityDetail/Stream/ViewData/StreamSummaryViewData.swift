@@ -22,15 +22,15 @@ struct StreamSummaryViewData {
         self.max = max
     }
 
-    init?(summary: StreamSummary, timeSeriesType: TimeSeriesStreamType) {
+    init?(summary: StreamSummary, timeSeriesType: TimeSeriesStreamType, usesMetricUnits: Bool) {
 
         let average = if timeSeriesType.removesZerosComputingAverage {
-            timeSeriesType.measurementType(for: summary.averageExcludingZeros)
+            timeSeriesType.measurement(at: summary.averageExcludingZeros, usesMetricUnits: usesMetricUnits)
         } else {
-            timeSeriesType.measurementType(for: summary.averageIncludingZeros)
+            timeSeriesType.measurement(at: summary.averageIncludingZeros, usesMetricUnits: usesMetricUnits)
         }
-        let min = timeSeriesType.measurementType(for: summary.min)
-        let max = timeSeriesType.measurementType(for: summary.max)
+        let min = timeSeriesType.measurement(at: summary.min, usesMetricUnits: usesMetricUnits)
+        let max = timeSeriesType.measurement(at: summary.max, usesMetricUnits: usesMetricUnits)
         self.average = average
         self.min = min
         self.max = max
