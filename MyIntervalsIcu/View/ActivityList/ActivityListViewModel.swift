@@ -25,8 +25,11 @@ final class ActivityListViewModel {
     @ObservationIgnored
     private let viewLogger = Container.shared.viewLogger.resolve()
 
-    private let activityMapper = ActivityMapper()
+    @ObservationIgnored
+    @Published
     private var currentMonth: DateInterval
+    private var loadingNextActivityPage = false
+    private let activityMapper = ActivityMapper()
     private var refreshTask: Task<Void, Never>?
     private var summaryChartTask: Task<Void, Never>?
     private var cancellables: Set<AnyCancellable> = []
@@ -39,7 +42,7 @@ final class ActivityListViewModel {
 
     init() {
         do {
-            currentMonth = try calendarRepository.getRollingThirtyDays(from: Date())
+            currentMonth = try calendarRepository.getRollingThirtyDaysFromNow()
         } catch {
             viewLogger.logError(message: "CalendarRepository unable to create date for current week \(error)")
             fatalError("Unable to create date for current week \(error)")
@@ -52,18 +55,56 @@ final class ActivityListViewModel {
         Container.shared.detailActivityIdSelector.register { nil }
         refresh()
         cancellables.removeAll()
-        activityRepository.getActivities(for: currentMonth)
-            .sink { [weak self] in
-                self?.viewLogger.logError(message: "Error observing activities: \($0)")
-            } onReceieveValue: { [weak self] activities in self?.getSummaryChartBars(for: activities) }
-            .store(in: &cancellables)
+        $currentMonth.flatMap { [weak self] currentMonth -> AnyPublisher<[Activity], Error> in
+            guard let self else {
+                return Just([]).setFailureType(to: Error.self).eraseToAnyPublisher()
+            }
+            return activityRepository.getActivities(for: currentMonth)
+        }.sink { [weak self] in
+            self?.viewLogger.logError(message: "Error observing activities: \($0)")
+        } onReceieveValue: { [weak self] activities in
+            self?.getSummaryChartBars(for: activities)
+        }
+        .store(in: &cancellables)
     }
 
     func refreshActivitiesList() async {
         do {
+            currentMonth = try calendarRepository.getRollingThirtyDaysFromNow()
             try await activityRepository.fetchActivitiesForDateRange(range: currentMonth)
+        } catch let error as CalendarError {
+            viewLogger.logError(
+                message: "CalendarRepository unable to create date for current week \(error) while refreshing"
+            )
         } catch {
             viewLogger.logError(message: "Error fetching activities: \(error)")
+        }
+    }
+
+    func getNextPageOfActivities() {
+        guard !loadingNextActivityPage else {
+            viewLogger.logDebug(message: "Debounce next page of activities for \(currentMonth.start)")
+            return
+        }
+        loadingNextActivityPage = true
+
+        do {
+            let currentMonth = DateInterval(
+                start: try calendarRepository.getRollingThirtyDays(from: currentMonth.start).start,
+                end: currentMonth.end
+            )
+            self.currentMonth = currentMonth
+            Task { [weak self] in
+                do {
+                    try await self?.activityRepository.fetchActivitiesForDateRange(range: currentMonth)
+                } catch {
+                    self?.viewLogger.logError(message: "Error fetching activities next page: \(error)")
+                }
+                self?.loadingNextActivityPage = false
+            }
+        } catch {
+            viewLogger.logError(message: "CalendarRepository unable to create date for current week \(error)")
+            fatalError("Unable to create date for current week \(error)")
         }
     }
 

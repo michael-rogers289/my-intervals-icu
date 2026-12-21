@@ -40,6 +40,12 @@ protocol CalendarRepository: Sendable {
     func getRollingThirtyDays(from date: Date) throws -> DateInterval
 }
 
+extension CalendarRepository {
+    func getRollingThirtyDaysFromNow() throws -> DateInterval {
+        try getRollingThirtyDays(from: Date())
+    }
+}
+
 struct LiveCalendarRepository: CalendarRepository {
 
     nonisolated(unsafe) private static let standard: ISO8601DateFormatter = {

@@ -18,17 +18,30 @@ struct ActivityListView: View {
 
     var body: some View {
         NavigationStack(path: $navigationViewModel.stack) {
-            List(viewModel.activities) { viewData in
-                Section {
-                    Text(viewData.activityDate, style: .date)
-                        .font(.title)
-                        .padding(.bottom, .spacingSmall)
-                    ForEach(viewData.activities) { activity in
-                        Button {
-                            navigationViewModel.pushActivityDetail(with: activity.id)
+            ScrollView {
+                LazyVStack {
+                    ForEach(viewModel.activities) { viewData in
+                        GroupBox {
+                            ForEach(viewData.activities) { activity in
+                                Button {
+                                    navigationViewModel.pushActivityDetail(with: activity.id)
+                                } label: {
+                                    ActivityCellView(activity: activity)
+                                        .foregroundStyle(.foreground)
+                                }
+                            }
                         } label: {
-                            ActivityCellView(activity: activity)
-                                .foregroundStyle(.foreground)
+                            Text(viewData.activityDate, style: .date)
+                                .font(.title)
+                                .padding(.bottom, .spacingSmall)
+                        }
+                    }
+                    if !viewModel.activities.isEmpty {
+                        ProgressView {
+                            Text("Loading...")
+                        }
+                        .onAppear {
+                            viewModel.getNextPageOfActivities()
                         }
                     }
                 }
