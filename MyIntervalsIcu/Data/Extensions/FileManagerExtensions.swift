@@ -28,4 +28,29 @@ extension FileManager {
         return databaseDirectory
     }
 
+    func allocatedSizeOfDirectory(at directoryURL: URL) throws -> Int {
+        let keys: Set<URLResourceKey> = [
+            .isRegularFileKey,
+            .totalFileAllocatedSizeKey,
+            .fileAllocatedSizeKey
+        ]
+
+        guard let enumerator = enumerator(
+            at: directoryURL,
+            includingPropertiesForKeys: Array(keys),
+            options: [],
+            errorHandler: nil
+        ) else {
+            return 0
+        }
+
+        return try enumerator.reduce(into: 0) { partialResult, fileURL in
+            guard let values = try (fileURL as? URL)?.resourceValues(forKeys: keys),
+                  values.isRegularFile == true else {
+                return
+            }
+            partialResult += values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0
+        }
+    }
+
 }

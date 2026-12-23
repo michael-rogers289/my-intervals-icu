@@ -9,10 +9,6 @@ import SwiftUI
 
 struct SettingsView: View {
 
-    private enum Constant {
-        static let settingsUrlString = "https://intervals.icu/settings"
-    }
-
     @State private var settingsViewModel = SettingsViewModel()
 
     var body: some View {
@@ -32,9 +28,7 @@ struct SettingsView: View {
                 } header: {
                     Text("intervals.icu API Credentials")
                 } footer: {
-                    Text("Your Athlete ID and API key are in" +
-                         " [Settings](\(Constant.settingsUrlString)) > Developer Settings"
-                    )
+                    Text(settingsViewModel.settingsLink)
                     .font(.caption2)
                 }
 
@@ -73,6 +67,22 @@ struct SettingsView: View {
                         Text("Metric Measurements")
                     }
                 }
+
+                Section {
+                    Button("Clear Cache", role: .destructive) {
+                        settingsViewModel.clearCache()
+                    }
+                } footer: {
+                    let databaseSize = Text(
+                        settingsViewModel.databaseSize,
+                        format: .measurement(
+                            width: .abbreviated,
+                            numberFormatStyle: .number.precision(.fractionLength(1))
+                        )
+                    )
+                    Text("Current Cache Size: \(databaseSize)")
+                }
+
             }
             .navigationTitle("Settings")
             .onAppear { settingsViewModel.onAppear() }

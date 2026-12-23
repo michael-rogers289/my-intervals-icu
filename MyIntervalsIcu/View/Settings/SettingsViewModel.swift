@@ -7,11 +7,21 @@
 
 import Combine
 import FactoryKit
+import Foundation
 import SwiftUI
 
 @Observable
 @MainActor
 final class SettingsViewModel {
+
+    // MARK: Constants
+
+    private enum Constant {
+        static let zeroBytesMeasurement = Measurement(value: .zero, unit: UnitInformationStorage.bytes)
+        static let settingsUrlString = "https://intervals.icu/settings"
+    }
+
+    // MARK: Private Variables
 
     private let keychainRepository = Container.shared.keychainRepository.resolve()
     private let databaseClearing = Container.shared.databaseClearing.resolve()
@@ -23,6 +33,7 @@ final class SettingsViewModel {
 
     private(set) var isLoading: Bool = false
     private(set) var lastTestWasSuccessful: Bool?
+    private(set) var databaseSize = Constant.zeroBytesMeasurement
 
     @UserDefaultsItem(key: "uses_metric_activity_measurement", defaultValue: false)
     @ObservationIgnored
@@ -30,6 +41,18 @@ final class SettingsViewModel {
 
     var athleteId: String = ""
     var apiKey: String = ""
+
+    var settingsLink: AttributedString {
+        do {
+            return try AttributedString(
+                markdown: "Your Athlete ID and API key are in" +
+                " [Settings](\(Constant.settingsUrlString)) > Developer Settings"
+            )
+        } catch {
+            viewLogger.logError(message: "error creating attributed settings link: \(error)")
+        }
+        return AttributedString(localized: "Your Athlete ID and API key are in Settings > Developer Settings")
+    }
 
     var hasUpdated: Bool {
         (!athleteId.isEmpty && athleteId != keychainRepository.athleteId) ||
@@ -43,6 +66,10 @@ final class SettingsViewModel {
     func onAppear() {
         athleteId = keychainRepository.athleteId ?? ""
         apiKey = keychainRepository.apiKey ?? ""
+        databaseSize = Measurement(
+            value: databaseClearing.databaseSize.toDouble(),
+            unit: .bytes
+        ).converted(to: .megabytes)
     }
 
     func onDisappear() {
@@ -102,5 +129,17 @@ final class SettingsViewModel {
             }
             isLoading = false
         }
+    }
+
+    func clearCache() {
+        Task { [weak self] in
+            do {
+                try await self?.databaseClearing.clearDatabase()
+                self?.databaseSize = Constant.zeroBytesMeasurement
+            } catch {
+                self?.viewLogger.logError(message: "Error clearing database: \(error)")
+            }
+        }
+
     }
 }
